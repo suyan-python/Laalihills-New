@@ -1,0 +1,150 @@
+/* =====================================================================
+   V3 look. Photographs carry the feeling; product plates carry the names.
+   ===================================================================== */
+
+/* Shelves: words above, photograph below, the whole side stays with you */
+.shelf__side {
+  padding: 0;
+}
+.shelf__words {
+  padding: 72px var(--gutter) 40px;
+}
+.shelf__words h2 {
+  margin-top: 20px;
+}
+.shelf__words > p:not(.label) {
+  margin-top: 20px;
+  max-width: 30em;
+}
+.shelf__pic {
+  aspect-ratio: 4 / 3;
+  margin: 0;
+}
+@media (min-width: 1024px) {
+  .shelf__side {
+    padding: 0;
+  }
+  .shelf__stick {
+    height: 100vh;
+    min-height: 0;
+    padding-block: 0;
+    grid-template-rows: auto minmax(0, 1fr);
+    align-content: stretch;
+  }
+  .shelf__words {
+    padding: 112px clamp(40px, 5vw, 88px) 48px;
+  }
+  .shelf__pic {
+    display: block;
+    aspect-ratio: auto;
+    height: 100%;
+  }
+}
+
+/* Product plates: the name is set on the colour, like the label on the pack */
+.item__stage {
+  position: relative;
+  display: block;
+  padding: 0;
+}
+.item__stage img {
+  padding: 92px 16px 0;
+}
+.item__stage--photo img {
+  padding: 0;
+}
+.item__name {
+  position: absolute;
+  left: 18px;
+  top: 16px;
+  right: 18px;
+  z-index: 1;
+  font: 400 clamp(26px, 2.7vw, 44px) / 1.05 var(--lh-serif);
+  letter-spacing: -0.01em;
+  text-align: left;
+  color: var(--lh-ink);
+}
+.item__kind {
+  position: absolute;
+  left: 18px;
+  bottom: 16px;
+  z-index: 1;
+  font: 500 11px/1 var(--lh-sans);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--lh-ink);
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+}
+.item__stage--photo .item__name,
+.item__stage--photo .item__kind {
+  color: var(--lh-paper);
+}
+.item__mood {
+  margin-top: 20px;
+  font: 400 clamp(18px, 1.5vw, 22px) / 1.35 var(--lh-serif);
+  max-width: 17em;
+  text-wrap: balance;
+}
+.item__meta {
+  margin: 10px 0 0;
+}
+.item__buy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 20px;
+}
+.item__buy .price {
+  font-size: 20px;
+}
+.item__buy .btn {
+  min-height: 46px;
+  padding: 0 22px;
+}
+@media (max-width: 559px) {
+  .item__name {
+    left: 12px;
+    top: 12px;
+    font-size: 24px;
+  }
+  .item__kind {
+    display: none;
+  }
+  .item__stage img {
+    padding-top: 72px;
+  }
+  .item__buy .btn {
+    width: 100%;
+  }
+}
+
+/* Laali */
+.laali {
+  padding-block: var(--section);
+}
+.laali__text {
+  display: grid;
+  gap: 28px 80px;
+  padding-top: 56px;
+}
+.laali__text > div > p:first-child {
+  color: var(--lh-muted);
+  max-width: 30em;
+}
+.laali__close {
+  margin: 32px 0;
+  font: 400 clamp(24px, 2.2vw, 32px) / 1.25 var(--lh-serif);
+  max-width: 18em;
+  text-wrap: balance;
+}
+@media (min-width: 900px) {
+  .laali__text {
+    grid-template-columns: 5fr 6fr;
+    padding-top: 72px;
+  }
+}
+

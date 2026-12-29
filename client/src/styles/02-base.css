@@ -1,0 +1,103 @@
+/* Sprite attributes don't reach <use> clones; the pen (07_icons) is set here. Never filled. */
+svg use {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Type: Marcellus speaks, Jost explains. Sentence case; caps only for labels. */
+.display {
+  font: 400 clamp(44px, 6.4vw, 92px) / 1.05 var(--lh-serif);
+}
+.h1 {
+  font: 400 clamp(34px, 3.9vw, 56px) / 1.1 var(--lh-serif);
+}
+.h2,
+.title {
+  font: 400 clamp(24px, 2.2vw, 32px) / 1.15 var(--lh-serif);
+}
+.lead {
+  font-size: clamp(17px, 1.35vw, 20px);
+  max-width: 38em;
+}
+.label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 13px/1.4 var(--lh-sans);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--lh-muted);
+}
+.label svg {
+  width: 24px;
+  height: 24px;
+}
+.label + .display,
+.label + .h1 {
+  margin-top: 16px;
+}
+.display + .lead,
+.h1 + .lead {
+  margin-top: 24px;
+}
+.note {
+  font-size: 14px;
+  color: var(--lh-muted);
+}
+.display,
+.h1,
+.h2,
+.title {
+  text-wrap: balance;
+} /* no single word left on a headline's last line */
+p {
+  text-wrap: pretty;
+}
+.price,
+.sum,
+.line-item__end,
+.bag-count {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Bands: full-width colour. Soil = coffee, hills green = tea, red = gifts, ink = the house (guide 04, the lines). */
+.band {
+  color: var(--lh-paper);
+  --lh-muted: var(--lh-paper);
+  --rule: rgba(241, 240, 236, 0.3);
+}
+.band--soil {
+  background: var(--lh-soil);
+}
+.band--green {
+  background: var(--lh-hills-green);
+}
+.band--red {
+  background: var(--lh-laali-red);
+}
+.band--ink {
+  background: var(--lh-ink);
+}
+.band a:hover {
+  color: inherit;
+} /* red on these grounds does not read */
+.band :focus-visible {
+  outline-color: var(--lh-paper);
+}
+.band--ink .btn--paper:hover {
+  background: var(--lh-laali-red);
+  border-color: var(--lh-laali-red);
+}
+.page {
+  padding-top: var(--nav-h);
+}
+
+.wrap {
+  max-width: calc(1280px + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+

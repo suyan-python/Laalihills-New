@@ -1,0 +1,75 @@
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 24px;
+  border: 1px solid var(--lh-ink);
+  background: var(--lh-ink);
+  color: var(--lh-paper);
+  font: 500 13px/1 var(--lh-sans);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.25s, border-color 0.25s, color 0.25s;
+}
+.btn:hover {
+  background: var(--lh-laali-red);
+  border-color: var(--lh-laali-red);
+  color: var(--lh-paper);
+}
+.btn:active,
+.filters button:active,
+.nav__bag:active,
+.qty button:active {
+  transform: translateY(1px);
+}
+.btn svg {
+  width: 22px;
+  height: 22px;
+}
+.btn use {
+  stroke-width: 3;
+}
+.btn--line {
+  background: transparent;
+  color: var(--lh-ink);
+}
+.btn--line:hover {
+  background: var(--lh-ink);
+  border-color: var(--lh-ink);
+}
+.btn--paper {
+  background: var(--lh-paper);
+  border-color: var(--lh-paper);
+  color: var(--lh-ink);
+}
+.btn--paper:hover {
+  background: var(--lh-ink);
+  border-color: var(--lh-ink);
+  color: var(--lh-paper);
+}
+.btn--sm {
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 12px;
+}
+.btn--block {
+  width: 100%;
+}
+.link {
+  border: 0;
+  background: none;
+  padding: 4px 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  font-size: 14px;
+}
+.link:hover {
+  color: var(--lh-laali-red);
+}
+

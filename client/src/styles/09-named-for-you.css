@@ -1,0 +1,136 @@
+/* ---------- Named for you: the band takes the chosen person's colour ---------- */
+.cast {
+  --ground: #ebd2a9;
+  --lh-muted: var(--lh-ink);
+  --rule: rgba(43, 37, 35, 0.3);
+  background: var(--ground);
+  padding-block: var(--section);
+  transition: background-color 0.7s var(--ease);
+}
+.cast__in {
+  display: flex;
+  flex-direction: column;
+}
+@media (max-width: 899px) {
+  .cast .spots {
+    order: 1;
+  }
+  .cast .explorer {
+    order: 2;
+    margin-top: 24px;
+  }
+} /* picker above the stage on phones */
+.explorer {
+  display: grid;
+  gap: 32px;
+  margin-top: 48px;
+  align-items: center;
+}
+.explorer__stage {
+  aspect-ratio: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  padding: 16px 32px 0;
+  border-bottom: 1px solid var(--lh-ink);
+  overflow: hidden;
+} /* the rule is the ground the figure stands on */
+.explorer__stage img {
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: bottom;
+}
+.explorer__stage.is-in img {
+  animation: lh-pop 0.7s var(--ease) both;
+}
+.explorer__info {
+  display: grid;
+  gap: 20px;
+}
+.explorer__info > * {
+  animation: lh-pop 0.6s var(--ease) both;
+}
+.explorer__info > :nth-child(2) {
+  animation-delay: 0.06s;
+}
+.explorer__info > :nth-child(3) {
+  animation-delay: 0.12s;
+}
+.explorer__info > :nth-child(n + 4) {
+  animation-delay: 0.18s;
+}
+.explorer__info .buy {
+  justify-content: flex-start;
+  gap: 24px;
+  margin-top: 8px;
+}
+.explorer__info .buy .btn {
+  min-height: 48px;
+  padding: 0 24px;
+  font-size: 13px;
+}
+@media (min-width: 900px) {
+  .explorer {
+    grid-template-columns: 5fr 6fr;
+    column-gap: 80px;
+  }
+}
+.spots {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 96px;
+  gap: 16px;
+  margin-top: 40px;
+  overflow-x: auto;
+  padding: 8px 4px 12px;
+  scroll-snap-type: x mandatory;
+}
+@media (min-width: 900px) {
+  .spots {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 24px;
+    overflow: visible;
+  }
+}
+.spots button {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  scroll-snap-align: start;
+}
+.spots img {
+  display: block;
+  width: 100%;
+  border-radius: 50%;
+  margin-bottom: 10px;
+  transition: translate 0.4s var(--ease);
+  outline: 2px solid transparent;
+  outline-offset: 4px;
+}
+.spots button:hover img {
+  translate: 0 -4px;
+}
+.spots button[aria-pressed="true"] img {
+  outline-color: var(--lh-laali-red);
+}
+.spots button[aria-pressed="true"] .spots__name {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+.spots__name {
+  font: 400 22px/1.15 var(--lh-serif);
+}
+.spots .label {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+}
+

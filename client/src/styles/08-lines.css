@@ -1,0 +1,45 @@
+/* ---------- The two lines: beans on soil, leaves on hills green ---------- */
+.lines {
+  display: grid;
+}
+.line {
+  display: flex;
+  flex-direction: column;
+}
+.line__img {
+  aspect-ratio: 4 / 3;
+}
+.line__text {
+  display: grid;
+  gap: 20px;
+  justify-items: start;
+  padding: 40px var(--gutter) 64px;
+}
+.line__text > p:not(.label) {
+  max-width: 34em;
+}
+.line__text .label + .h1 {
+  margin-top: 0;
+}
+@media (min-width: 900px) {
+  .lines {
+    grid-template-columns: 1fr 1fr;
+  }
+  .line__text {
+    padding: 56px clamp(32px, 5vw, 80px) 88px;
+  }
+}
+.par {
+  overflow: hidden;
+}
+.par img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  scale: 1.14;
+}
+.par--still img {
+  scale: 1;
+} /* whole picture: for frames whose subject touches the edge */
+

@@ -1,0 +1,19 @@
+/* ---------- Gifts: paper on Laali red, the red sky ---------- */
+.gifts {
+  background: var(--lh-laali-red);
+  color: var(--lh-paper);
+}
+.gifts__wrap {
+  height: 82px;
+  background: url(/assets/img/pattern_paper.png?v=13) center -40px / 560px auto repeat;
+  animation: lh-wrap 40s linear infinite;
+  margin-bottom: var(--section);
+}
+.gifts .label,
+.gifts .note {
+  color: var(--lh-paper);
+}
+.gifts a:hover {
+  color: var(--lh-paper);
+}
+

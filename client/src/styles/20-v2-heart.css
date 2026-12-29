@@ -1,0 +1,125 @@
+/* ---------- V2: the brand's heart. Blush is Muuiya's colour and mist is Ani's, each 32% into paper (guide 04). ---------- */
+.blush {
+  background: #efdbd3;
+}
+.ritual {
+  background: #dbddda;
+}
+.intro__line {
+  font: 400 clamp(28px, 3.2vw, 46px) / 1.22 var(--lh-serif);
+  max-width: 16em;
+  text-wrap: balance;
+}
+.intro .lead {
+  color: var(--lh-muted);
+}
+
+.essence {
+  display: grid;
+}
+.essence__img {
+  aspect-ratio: 4 / 5;
+}
+.essence__text {
+  padding: 72px var(--gutter) 96px;
+}
+.essence__text .lead {
+  margin-bottom: 40px;
+}
+.essence__close {
+  margin: 36px 0 32px;
+  font: 400 clamp(24px, 2.2vw, 32px) / 1.25 var(--lh-serif);
+  max-width: 18em;
+  text-wrap: balance;
+}
+@media (min-width: 900px) {
+  .essence {
+    grid-template-columns: 5fr 6fr;
+  }
+  .essence__img {
+    aspect-ratio: auto;
+    min-height: 100%;
+  }
+  .essence__text {
+    padding: 136px clamp(40px, 7vw, 120px);
+  }
+}
+
+.shringar {
+  padding-block: var(--section);
+}
+.shringar__in {
+  display: grid;
+  gap: 48px clamp(48px, 7vw, 104px);
+  text-align: center;
+}
+.shringar__pic {
+  aspect-ratio: 4 / 5;
+}
+.shringar__pic img {
+  object-position: 63% 0;
+} /* her face, the flower and the bangles all stay in */
+.shringar__in p.shringar__seal {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 20px;
+  align-items: center;
+  text-align: left;
+}
+.shringar__in .label {
+  justify-content: center;
+}
+.shringar__in .lead {
+  margin-inline: auto;
+}
+.shringar__in p:not(.label, .lead) {
+  margin: 24px auto 0;
+  max-width: 34em;
+  color: var(--lh-muted);
+}
+.shringar__in p.shringar__line {
+  margin-top: 40px;
+  font: 400 clamp(24px, 2.2vw, 32px) / 1.25 var(--lh-serif);
+  color: var(--lh-ink);
+  max-width: 18em;
+  text-wrap: balance;
+}
+@media (min-width: 700px) {
+  .shringar__in {
+    grid-template-columns: 5fr 6fr;
+    align-items: center;
+    text-align: left;
+  }
+  .shringar__in .label {
+    justify-content: flex-start;
+  }
+  .shringar__in .lead,
+  .shringar__in p:not(.label, .lead) {
+    margin-inline: 0;
+  }
+}
+
+/* The bag follows you down once the header has stepped aside */
+
+.foot__nav .foot__social {
+  display: flex;
+  gap: 4px;
+  margin: 16px 0 0 -11px;
+}
+.foot__nav .foot__social a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  text-decoration: none;
+}
+.foot__social svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+

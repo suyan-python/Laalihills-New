@@ -1,0 +1,213 @@
+/* ---------- V3 audit: spacing and phone crops ---------- */
+@media (max-width: 767px) {
+  .pause--pic .pause__pic img {
+    object-position: var(--pos, 50%) 50%;
+  }
+} /* on phones, keep the person in the frame */
+@media (min-width: 1024px) {
+  .goods {
+    padding-block: 112px 144px;
+  }
+}
+/* Our story, the way down: the side panel keeps its own simple stack (the home shelf rules above no longer apply here) */
+.way .shelf__stick {
+  padding: 72px var(--gutter) 56px;
+}
+.way .shelf__stick > h2 {
+  margin-top: 20px;
+}
+.way .shelf__stick > p:not(.label, .meter) {
+  margin-top: 20px;
+  max-width: 30em;
+}
+.way__pic img {
+  object-position: 50% 60%;
+}
+@media (min-width: 1024px) {
+  .way .shelf__stick {
+    display: grid;
+    grid-template-rows: none;
+    align-content: center;
+    height: auto;
+    min-height: 100vh;
+    padding: 96px clamp(40px, 5vw, 88px);
+  }
+}
+
+/* =====================================================================
+   V3 polish. Hero as one scene, Begin here in colour, gifts in one even row.
+   ===================================================================== */
+/* Hero: land and figures are one 16:9 scene, so every size places them the same way */
+.hero__scene {
+  inset: 0;
+}
+.hero__scene > * {
+  position: absolute;
+}
+.hero__land {
+  left: -1px;
+  bottom: 0;
+  width: calc(100% + 2px);
+  max-width: none;
+} /* a pixel over each side, so no pale line shows at the edge */
+.hero .fig {
+  animation: lh-up 0.9s var(--ease) both;
+}
+/* The seven are drawn to one scale: a step back is a little smaller, not a third smaller. Everyone stands on drawn ground, clear of the bottom edge. */
+.hero .fig--kala {
+  left: 3.33%;
+  top: 75.65%;
+  width: 12.6%;
+  animation-delay: 1.3s;
+}
+.hero .fig--raani {
+  left: 18.93%;
+  top: 63.52%;
+  width: 6.95%;
+  animation-delay: 1.42s;
+}
+.hero .fig--ani {
+  left: 27.2%;
+  top: 77.31%;
+  width: 9.35%;
+  animation-delay: 1.54s;
+}
+.hero .fig--maruni {
+  left: 43.15%;
+  top: 61.85%;
+  width: 16.3%;
+  animation-delay: 1.36s;
+}
+.hero .fig--jhakri {
+  left: 63.07%;
+  top: 55%;
+  width: 8.75%;
+  animation-delay: 1.48s;
+}
+.hero .fig--muuiya {
+  left: 73.4%;
+  top: 60.83%;
+  width: 11.55%;
+  animation-delay: 1.6s;
+}
+.hero .fig--vaidya {
+  left: 85.94%;
+  top: 56.85%;
+  width: 10.15%;
+  animation-delay: 1.72s;
+}
+/* The tagline, on two lines, rests just above the first heart of लाली and moves with it */
+@media (max-width: 600px) {
+  /* Phones: the scene fills the screen and drifts slowly from one end to the other, so all seven pass by */
+  .hero {
+    aspect-ratio: auto;
+    height: calc(100svh - 62px);
+    min-height: 520px;
+    max-height: 880px;
+  }
+  .hero__clouds {
+    top: 4%;
+  }
+  .hero__word {
+    left: 10%;
+    top: calc(var(--nav-h) + 40px);
+    width: 80%;
+  } /* menu bar, then 40px of sky */
+  .hero__scene {
+    inset: auto auto 0 0;
+    height: calc(
+      (100% - var(--nav-h) - 40px - 36vw) / 0.68
+    ); /* the peaks rise behind the lower third of लाली */
+    aspect-ratio: 16 / 9;
+  }
+}
+
+/* Begin here: four doors. Each lights in its own pair of brand colours; nothing fades to grey. */
+
+/* Hover on coloured grounds: red would vanish there, so the link is underlined instead */
+.band a:not(.btn):hover,
+.gifts a:not(.btn):hover {
+  text-decoration: underline;
+  text-underline-offset: 0.28em;
+  text-decoration-thickness: 1px;
+}
+/* Between phone and wide desktop the heart is too narrow to carry the tagline, so it stands beside it instead */
+@media (min-width: 1024px) {
+  .hero__word {
+    top: calc(var(--nav-h) + 6px);
+  }
+} /* the roof clears the logo in the menu bar at every width */
+.gifts :focus-visible {
+  outline-color: var(--lh-paper);
+} /* the red ring would vanish on the red ground */
+.gifts .finder__out :focus-visible {
+  outline-color: var(--lh-laali-red);
+}
+
+/* ---------- V3 packs: the pack is shown wherever someone is deciding ---------- */
+
+/* Card: on a pointer, the pack fades in over the figure */
+.item__pack {
+  display: none;
+}
+@media (hover: hover) {
+  .item__stage .item__pack {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    padding: 0;
+    object-fit: cover;
+    object-position: center;
+    opacity: 0;
+    transition: opacity 0.7s var(--ease), scale 1.4s var(--ease);
+  }
+  .item:hover .item__stage .item__pack,
+  .item__stage:focus-visible .item__pack {
+    opacity: 1;
+    translate: none;
+    scale: 1.03;
+  }
+}
+
+/* Quick view: two pictures, the pack first */
+.quick__stage {
+  position: relative;
+}
+.quick__stage img[hidden] {
+  display: none;
+}
+.quick__views {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  display: flex;
+  gap: 6px;
+}
+.quick__views button {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--lh-ink);
+  background: var(--lh-paper);
+  color: var(--lh-ink);
+  font: 500 12px/1 var(--lh-sans);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.4s, color 0.4s;
+}
+.quick__views button[aria-pressed="true"] {
+  background: var(--lh-ink);
+  color: var(--lh-paper);
+}
+
+/* Buttons hover into the colour of the line they belong to */
+#coffee .btn:hover {
+  background: var(--lh-soil);
+  border-color: var(--lh-soil);
+}
+#tea .btn:hover {
+  background: var(--lh-hills-green);
+  border-color: var(--lh-hills-green);
+}
+

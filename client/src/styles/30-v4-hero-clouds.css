@@ -1,0 +1,406 @@
+/* ---------- V4 hero clouds: fuller, sized to the screen, each drifting at its own pace ---------- */
+.hero__clouds {
+  inset: 0;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  animation: none;
+  pointer-events: none;
+}
+@media (max-width: 600px) {
+  /* Phones: fewer, larger, and kept off the tagline */
+}
+/* The tagline breaks to suit the screen: two lines from tablet up, three on phones so the letters can stay a readable size */
+
+/* =====================================================================
+   V4 notes. The ten handwritten notes: mark, sky, birds, mountains, figures, card, swipe, and two sections redone.
+   ===================================================================== */
+/* The round mark stands above the first heart, where the words stood. It moves with लाली. */
+/* A slightly smaller लाली, faded later, so more of it shows above the peaks */
+.hero__word img:first-child {
+  -webkit-mask-image: linear-gradient(#000 62%, transparent);
+  mask-image: linear-gradient(#000 62%, transparent);
+}
+@media (min-width: 601px) {
+  .hero__word {
+    left: 32%;
+    width: 36%;
+  }
+}
+/* The hills rise into place */
+.hero__land {
+  animation: lh-land 2s var(--ease) 0.15s both;
+}
+@keyframes lh-land {
+  from {
+    opacity: 0;
+    transform: translateY(3.5%);
+  }
+}
+
+/* Sky: swirl clouds in faded tints of the seven, each drifting at its own pace */
+.hero__clouds {
+  inset: 0;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  animation: none;
+  pointer-events: none;
+}
+.cloud {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: auto;
+  aspect-ratio: 300 / 110;
+  overflow: visible;
+  scale: var(--flip, 1) 1;
+  animation: lh-cloud var(--t, 100s) ease-in-out infinite alternate;
+}
+@keyframes lh-cloud {
+  from {
+    transform: translateX(-3.5vw);
+  }
+  to {
+    transform: translateX(3.5vw);
+  }
+}
+.cloud--1 {
+  --x: 7%;
+  --y: 12%;
+  --w: 11vw;
+  --t: 110s;
+}
+.cloud--2 {
+  --x: 20%;
+  --y: 23%;
+  --w: 7.5vw;
+  --t: 150s;
+  --flip: -1;
+}
+.cloud--3 {
+  --x: 81%;
+  --y: 11%;
+  --w: 11vw;
+  --t: 125s;
+  --flip: -1;
+  animation-direction: alternate-reverse;
+}
+.cloud--4 {
+  --x: 72%;
+  --y: 22%;
+  --w: 7.5vw;
+  --t: 90s;
+}
+@media (max-width: 600px) {
+  .cloud--1 {
+    --x: 64%;
+    --y: 9.5%;
+    --w: 26vw;
+  }
+  .cloud--2 {
+    --x: -5%;
+    --y: 34%;
+    --w: 24vw;
+  }
+  .cloud--3 {
+    --x: 70%;
+    --y: 33%;
+    --w: 30vw;
+  }
+  .cloud--4 {
+    display: none;
+  }
+}
+/* Two flocks, already on the wing when you arrive */
+.hero__birds {
+  animation-delay: -10s;
+}
+.hero__birds--2 {
+  top: 8%;
+  width: 6%;
+  min-width: 56px;
+  opacity: 0.32;
+  animation-duration: 160s;
+  animation-delay: -75s;
+}
+@media (max-width: 600px) {
+  .hero__birds--2 {
+    top: 12%;
+    animation-duration: 90s;
+    animation-delay: -40s;
+  }
+}
+
+/* The scene sits in a strip. On phones the strip is wider than the screen and can be moved with a finger. */
+.hero__pan {
+  inset: 0;
+}
+.hero__scene {
+  position: absolute;
+}
+@media (max-width: 600px) {
+  .hero__pan {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .hero__pan::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* The seven, each on the ground drawn for them: four on the path in front, three in the middle of the terrace */
+/* One human scale, measured on the drawings from skull to sole and checked by the length from eye to chin. On a 1440 screen: Raani and Maruni 262 to 268px, Muuiya 255, Jhakri 248 and the older Vaidya 236 at the back, the seated two about 0.6 of an adult */
+.hero .fig--kala {
+  left: 16.23%;
+  top: 81.17%;
+  width: 13.63%;
+}
+.hero .fig--raani {
+  left: 4.9%;
+  top: 66.68%;
+  width: 6.8%;
+}
+.hero .fig--ani {
+  left: 31.51%;
+  top: 78.69%;
+  width: 10.17%;
+}
+.hero .fig--maruni {
+  left: 43.45%;
+  top: 62.99%;
+  width: 17.7%;
+}
+.hero .fig--jhakri {
+  left: 61.7%;
+  top: 50.59%;
+  width: 9.51%;
+}
+.hero .fig--muuiya {
+  left: 73.52%;
+  top: 69.73%;
+  width: 10.97%;
+}
+.hero .fig--vaidya {
+  left: 86.22%;
+  top: 56.36%;
+  width: 9.97%;
+}
+.hero .fig--vaidya img {
+  transform: scaleX(-1);
+} /* he stands at the right edge, so he looks in at the others */
+
+/* The card for the figure under the pointer */
+.hero__card {
+  z-index: 3;
+  width: 212px;
+  padding: 12px 14px 14px;
+  background: var(--lh-paper);
+  border: 1px solid var(--lh-ink);
+  animation: lh-pop 0.3s var(--ease) both;
+}
+.hero__card[hidden] {
+  display: none;
+}
+.hero__card .label {
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  white-space: nowrap;
+}
+.hero__card h3 {
+  margin-top: 3px;
+  font: 400 22px/1.1 var(--lh-serif);
+}
+.hero__card-notes {
+  margin-top: 5px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--lh-muted);
+}
+.hero__card-buy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+}
+.hero__card-buy .price {
+  font-size: 15px;
+  white-space: nowrap;
+}
+.hero__card-buy .btn {
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  white-space: nowrap;
+}
+
+/* "This cup is yours": she holds it out, the line answers, two ways on, then the four doors */
+.say2 {
+  padding-block: 64px 0;
+} /* the gap above the frame equals the gap below it (the top padding of the doors that follow) */
+.say2__in {
+  display: grid;
+  max-width: 1700px;
+}
+@media (min-width: 1024px) {
+  .say2__in {
+    padding-inline: 3.3%;
+  }
+} /* lines up with the menu bar above it */
+/* The words run the full width of the page inside one carved lintel line (lintel_frame.svg): white silver, and where the browser can mask with a border image (not Firefox), the whole line turns to each brand colour in turn, one solid colour at a time (a passing band of colours was tried and looked off) */
+.say2__words {
+  --fw: 18px;
+  position: relative;
+  display: grid;
+  gap: 24px;
+  justify-items: center;
+  padding: 28px 16px 32px;
+  border: var(--fw) solid transparent;
+  border-image: url(/assets/img/lintel_frame.svg?v=28) 40 round;
+  text-align: center;
+}
+.say2 .say__line {
+  max-width: none;
+  font-size: clamp(34px, 11vw, 60px);
+} /* "From the higher belts." is 9.6em wide: two lines on phones, one line from 600px */
+@media (min-width: 600px) {
+  .say2 .say__line {
+    font-size: clamp(40px, 6.6vw, 88px);
+  }
+}
+.say2 .say__text {
+  max-width: 32em;
+  text-wrap: pretty;
+}
+.say2 .ctas {
+  margin-top: 8px;
+  justify-content: center;
+}
+@media (min-width: 600px) {
+  .say2__words {
+    --fw: 27px;
+    gap: 28px;
+    padding: 48px clamp(28px, 5vw, 56px) 64px;
+  }
+} /* less on top: the heading brings its own air */
+@supports (-webkit-mask-box-image: none) or (mask-border: none) {
+  .say2__words {
+    border-image: none;
+  } /* the masked layer below draws the frame instead, so a coloured line never sits beside a silver one */
+  .say2__words::before {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--fw));
+    border: var(--fw) solid transparent;
+    background: #bac1c9 border-box;
+    -webkit-mask-box-image: url(/assets/img/lintel_frame.svg?v=28) 40 / var(--fw)
+      round;
+    mask-border: url(/assets/img/lintel_frame.svg?v=28) 40 / var(--fw) round;
+    animation: lh-shuffle 30s ease-in-out infinite;
+    pointer-events: none;
+  } /* the width must be said (/ var(--fw)) or the mask is drawn at the file's own 40px whatever the border is; white silver at rest, which is where reduced motion leaves it */
+}
+@keyframes lh-shuffle {
+  /* white silver, Laali red, marigold, rose, hills green, lavender: each held, then a soft change to the next */
+  0%,
+  12% {
+    background-color: #bac1c9;
+  }
+  17%,
+  29% {
+    background-color: #a62a34;
+  }
+  34%,
+  46% {
+    background-color: #e0a63a;
+  }
+  51%,
+  63% {
+    background-color: #e58b86;
+  }
+  68%,
+  80% {
+    background-color: #3f7d5a;
+  }
+  85%,
+  95% {
+    background-color: #8e7cc3;
+  }
+  100% {
+    background-color: #bac1c9;
+  }
+}
+.say2 .ctas .btn:first-child:hover {
+  background: var(--to);
+  border-color: var(--to);
+}
+/* Order since the client's notes of 2026-12-22: statement, then the people (Named for you), then the four doors */
+.say2 .doors {
+  margin-top: 0;
+}
+.say2--doors {
+  padding-block: 64px 0;
+}
+.say2--doors + .cast2 {
+  padding-top: 80px;
+}
+@media (min-width: 900px) {
+  .say2 {
+    padding-block: 96px 0;
+  }
+  .say2--doors {
+    padding-block: 96px 0;
+  }
+  .say2--doors + .cast2 {
+    padding-top: 112px;
+  }
+}
+
+/* The makers: the picture and one thought beside it */
+.her5 {
+  padding-block: var(--section);
+}
+.her5__in {
+  display: grid;
+  gap: 56px;
+  align-items: center;
+}
+.her5__pic {
+  aspect-ratio: 4 / 5;
+}
+.her5__words {
+  display: grid;
+  gap: 24px;
+  justify-items: start;
+}
+.her5__words h2 {
+  font: 400 clamp(38px, 4.8vw, 76px) / 1.05 var(--lh-serif);
+  letter-spacing: -0.012em;
+  max-width: 9em;
+  text-wrap: balance;
+}
+.her5__words .lead {
+  max-width: 24em;
+}
+@media (min-width: 900px) {
+  .her5__in {
+    grid-template-columns: 6fr 5fr;
+    gap: clamp(72px, 9vw, 150px);
+  }
+  .her5__media {
+    order: 2;
+  }
+  .her5__words {
+    gap: 28px;
+  }
+}
+

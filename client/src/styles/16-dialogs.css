@@ -1,0 +1,347 @@
+/* ---------- Dialogs: quick view and bag ---------- */
+dialog {
+  border: 0;
+  padding: 0;
+  background: var(--lh-paper);
+  color: var(--lh-ink);
+  max-width: none;
+  max-height: none;
+}
+dialog::backdrop {
+  background: rgba(43, 37, 35, 0.55);
+}
+.x {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: var(--lh-paper);
+  cursor: pointer;
+}
+.x svg {
+  width: 20px;
+  height: 20px;
+}
+.x use {
+  stroke-width: 1.5;
+}
+.x:hover {
+  color: var(--lh-laali-red);
+}
+
+.quick {
+  width: min(1040px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  margin: auto;
+}
+.quick[open] {
+  animation: lh-pop 0.45s var(--ease);
+}
+.quick__body {
+  display: grid;
+}
+.quick__stage {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  aspect-ratio: 1;
+  padding: 40px 32px 0;
+  background: var(--ground);
+}
+.quick__stage img {
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: bottom;
+}
+.quick__stage.is-photo {
+  padding: 0;
+}
+.quick__stage.is-photo img {
+  width: 100%;
+  object-fit: cover;
+}
+.quick__info {
+  display: grid;
+  gap: 16px;
+  align-content: center;
+  padding: 32px 24px;
+}
+.quick__info .label + .h1 {
+  margin-top: 0;
+}
+.qty-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}
+.qty-row .btn {
+  flex: 1;
+}
+@media (min-width: 768px) {
+  .quick__body {
+    grid-template-columns: 1fr 1fr;
+  }
+  .quick__stage {
+    aspect-ratio: 4 / 5;
+  }
+  .quick__info {
+    padding: 48px;
+  }
+}
+
+.qty {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--lh-ink);
+}
+.qty button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  font-size: 20px;
+  cursor: pointer;
+}
+.qty button:hover {
+  color: var(--lh-laali-red);
+}
+.qty input,
+.qty output {
+  width: 40px;
+  border: 0;
+  background: none;
+  text-align: center;
+  font: 500 16px var(--lh-sans);
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.qty input::-webkit-inner-spin-button,
+.qty input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.drawer {
+  margin: 0 0 0 auto;
+  width: min(440px, 100%);
+  height: 100dvh;
+  border-left: 1px solid var(--lh-ink);
+  flex-direction: column;
+}
+.drawer[open] {
+  display: flex;
+  animation: lh-drawer 0.45s var(--ease);
+}
+.drawer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--nav-h);
+  padding: 0 8px 0 24px;
+  border-bottom: 1px solid var(--rule);
+}
+.drawer__head .x {
+  position: static;
+}
+.drawer__step {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  padding: 8px 24px 24px;
+}
+.drawer__step[hidden] {
+  display: none;
+}
+.drawer__foot {
+  display: grid;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 24px;
+}
+.drawer__foot[hidden],
+.bag-empty[hidden] {
+  display: none;
+}
+.sum {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-top: 16px;
+  border-top: 1px solid var(--lh-ink);
+  font-size: 18px;
+}
+.sum strong {
+  font-weight: 500;
+}
+.bag-empty {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+  padding-top: 24px;
+}
+.line-item {
+  display: grid;
+  grid-template-columns: 72px 1fr auto;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--rule);
+  animation: lh-pop 0.4s var(--ease) both;
+}
+.line-item img {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+}
+.line-item img.is-spot {
+  border-radius: 50%;
+}
+.line-item__name {
+  font: 400 20px/1.2 var(--lh-serif);
+}
+.line-item .qty {
+  margin-top: 10px;
+}
+.line-item .qty button {
+  width: 36px;
+  height: 36px;
+  font-size: 18px;
+}
+.line-item .qty output {
+  width: 28px;
+}
+.line-item__end {
+  display: grid;
+  justify-items: end;
+  align-content: space-between;
+  font-weight: 500;
+}
+
+.checkout {
+  gap: 16px;
+}
+.checkout .label {
+  margin-top: 16px;
+}
+.checkout label:not(.check) {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.checkout label[hidden] {
+  display: none !important;
+}
+.checkout input:not([type="checkbox"], [type="radio"]),
+.checkout textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--lh-ink);
+  background: var(--lh-field);
+  font: 400 16px/1.4 var(--lh-sans);
+  color: var(--lh-ink);
+  border-radius: 0;
+}
+.checkout input:focus-visible,
+.checkout textarea:focus-visible {
+  outline-offset: 0;
+}
+.checkout .row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 15px;
+  cursor: pointer;
+}
+.check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--lh-laali-red);
+  margin: 0;
+}
+.checkout .link {
+  justify-self: center;
+}
+.pay {
+  border: 0;
+  padding: 0;
+  margin: 8px 0 0;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.pay legend {
+  padding: 0;
+  margin-bottom: 8px;
+}
+.checkout .pay .pay__opt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1px solid var(--lh-ink);
+  font-size: 16px;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.checkout .pay .pay__opt:has(:checked) {
+  border-color: var(--lh-laali-red);
+  outline: 1px solid var(--lh-laali-red);
+}
+.pay__opt input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--lh-laali-red);
+}
+.co-error,
+.notice {
+  padding: 12px 16px;
+  border: 1px solid var(--lh-laali-red);
+  color: var(--lh-laali-red);
+  font-size: 15px;
+}
+.notice {
+  margin-top: 16px;
+}
+.co-error[hidden],
+.notice[hidden],
+.co-test[hidden] {
+  display: none;
+}
+.btn:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+.done {
+  gap: 16px;
+  align-items: flex-start;
+  padding-top: 40px;
+}
+.done img {
+  width: 120px;
+  animation: lh-seal 0.8s var(--ease) both;
+}
+.done p {
+  color: var(--lh-muted);
+}
+.done .btn {
+  margin-top: auto;
+}
+

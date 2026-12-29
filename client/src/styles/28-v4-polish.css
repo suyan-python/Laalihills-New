@@ -1,0 +1,123 @@
+/* ---------- V4 polish: taste, trust and fewer guesses ---------- */
+/* Tasting notes: three words under the feeling, on cards, in Named for you and in quick view */
+.notes {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--lh-ink);
+}
+.notes span {
+  margin-right: 0.5em;
+  font: 500 12px/1 var(--lh-sans);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--lh-muted);
+}
+.item .notes {
+  margin-top: 10px;
+}
+@media (max-width: 559px) {
+  .item .notes {
+    font-size: 13px;
+  }
+  .item .notes span {
+    display: block;
+    margin: 0 0 4px;
+  }
+}
+
+/* Hero: every figure opens its coffee or tea; a small name plate rises on a pointer */
+.hero .fig {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.hero .fig img {
+  width: 100%;
+  height: auto;
+}
+.hero .fig img {
+  transform-origin: 50% 100%;
+  transition: scale 0.7s var(--ease);
+}
+@media (hover: hover) {
+  .hero .fig:hover img,
+  .hero .fig:focus-visible img {
+    scale: 1.035;
+  }
+} /* grows from the feet: nobody leaves the ground */
+
+/* Checkout: reassurance up top, a counter on the message card */
+.co-guest {
+  margin-bottom: 16px;
+}
+.gift-note {
+  position: relative;
+}
+.gift-note .count {
+  justify-self: end;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--lh-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Named for you ends on what the code does */
+.cast2 {
+  padding-bottom: 64px;
+}
+@media (min-width: 900px) {
+  .cast2 {
+    padding-bottom: 96px;
+  }
+}
+
+/* Corporate: one opening line, then each offer beside its own picture */
+.corp {
+  padding-block: var(--section);
+}
+.corp__head {
+  display: grid;
+  gap: 28px;
+}
+.corp__lead {
+  display: grid;
+  gap: 28px;
+  justify-items: start;
+}
+.corp__two {
+  display: grid;
+  gap: 48px 24px;
+  margin-top: 64px;
+}
+.corp__card figure {
+  aspect-ratio: 3 / 2;
+}
+.corp__card .label {
+  margin-top: 24px;
+  color: var(--lh-paper);
+  opacity: 0.7;
+}
+.corp__card h3 {
+  margin-top: 10px;
+  font: 400 clamp(26px, 2.4vw, 34px) / 1.15 var(--lh-serif);
+}
+.corp__card p:last-child {
+  margin-top: 10px;
+  max-width: 30em;
+}
+@media (min-width: 760px) {
+  .corp__two {
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    margin-top: 80px;
+  }
+}
+@media (min-width: 900px) {
+  .corp__head {
+    grid-template-columns: 7fr 5fr;
+    gap: 64px;
+    align-items: end;
+  }
+}
+

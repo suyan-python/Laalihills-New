@@ -1,0 +1,59 @@
+/* ---------- Hero (canvas: Main.dc.html 1920x1080, Hero_Mobile.dc.html 390x844) ---------- */
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--lh-paper);
+  aspect-ratio: 390 / 844;
+}
+.hero > * {
+  position: absolute;
+}
+.hero img {
+  display: block;
+}
+[data-depth] {
+  transition: translate 0.9s var(--ease);
+}
+.hero__clouds {
+  left: -10.26%;
+  top: 4.74%;
+  width: 120.5%;
+  animation: lh-drift 28s ease-in-out infinite alternate;
+}
+.hero__word {
+  left: 11.54%;
+  top: 16.6%;
+  width: 76.92%;
+  animation: lh-rise 1.8s var(--ease) 0.2s both;
+}
+.hero__word img {
+  width: 100%;
+  -webkit-mask-image: linear-gradient(#000 52%, transparent);
+  mask-image: linear-gradient(#000 52%, transparent);
+}
+@media (min-width: 601px) {
+  .hero {
+    aspect-ratio: 16 / 9;
+    margin-top: var(--nav-h);
+  }
+  .hero__clouds {
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .hero__word {
+    left: 32.81%;
+    top: 5%;
+    width: 34.38%;
+  }
+}
+@media (min-width: 1024px) {
+  .hero {
+    margin-top: 0;
+  }
+  .hero__word {
+    top: 7.2%;
+  }
+} /* nav sits over the sky here, so लाली stops under it */
+

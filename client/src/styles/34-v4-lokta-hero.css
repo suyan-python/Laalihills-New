@@ -1,0 +1,339 @@
+/* Lokta: a real handmade-paper photograph, flattened to the paper colour, as the grain of every neutral surface except the hero sky, which stays clean silver (tried with the grain on 2026-12-22 and taken out again: it looked off). The tile is 1280px shown at 640px, so it stays fine on dense screens */
+body,
+dialog,
+.finder__out,
+.ritual__steps li,
+.whom .aud li,
+.pause__card {
+  background-image: url(/assets/img/lokta.webp?v=13);
+  background-size: 640px;
+}
+
+/* Hero popup: a torn piece of lokta in place of the ruled box. The hairline follows the tear, so the piece still reads over pale cloud */
+.hero__card {
+  --torn: polygon(
+    0% 1.9px,
+    2.78% 1.6px,
+    5.56% 1.3px,
+    8.33% 1.9px,
+    11.11% 0px,
+    13.89% 0.2px,
+    16.67% 1px,
+    19.44% 1px,
+    22.22% 1px,
+    25% 0.6px,
+    27.78% 1px,
+    30.56% 0.7px,
+    33.33% 0.3px,
+    36.11% 0.8px,
+    38.89% 1.1px,
+    41.67% 1.2px,
+    44.44% 0.3px,
+    47.22% 1px,
+    50% 2.7px,
+    52.78% 0.9px,
+    55.56% 1.3px,
+    58.33% 1.4px,
+    61.11% 1.2px,
+    63.89% 0.8px,
+    66.67% 1.4px,
+    69.44% 1.3px,
+    72.22% 2.4px,
+    75% 1.9px,
+    77.78% 1.1px,
+    80.56% 1.9px,
+    83.33% 2.1px,
+    86.11% 1.3px,
+    88.89% 2px,
+    91.67% 1.3px,
+    94.44% 2.3px,
+    97.22% 3px,
+    100% 3.6px,
+    calc(100% - 1.2px) 4.17%,
+    calc(100% - 0px) 8.33%,
+    calc(100% - 2.8px) 12.5%,
+    calc(100% - 0.3px) 16.67%,
+    calc(100% - 1.3px) 20.83%,
+    calc(100% - 1.1px) 25%,
+    calc(100% - 0.1px) 29.17%,
+    calc(100% - 1.3px) 33.33%,
+    calc(100% - 0.9px) 37.5%,
+    calc(100% - 1.2px) 41.67%,
+    calc(100% - 0.3px) 45.83%,
+    calc(100% - 1.9px) 50%,
+    calc(100% - 1.4px) 54.17%,
+    calc(100% - 1.2px) 58.33%,
+    calc(100% - 1.6px) 62.5%,
+    calc(100% - 2px) 66.67%,
+    calc(100% - 2.4px) 70.83%,
+    calc(100% - 3.7px) 75%,
+    calc(100% - 3.5px) 79.17%,
+    calc(100% - 3.9px) 83.33%,
+    calc(100% - 3px) 87.5%,
+    calc(100% - 2.8px) 91.67%,
+    calc(100% - 4.1px) 95.83%,
+    100% calc(100% - 2.6px),
+    97.22% calc(100% - 2.5px),
+    94.44% calc(100% - 2.3px),
+    91.67% calc(100% - 1.5px),
+    88.89% calc(100% - 2.1px),
+    86.11% calc(100% - 1px),
+    83.33% calc(100% - 1.4px),
+    80.56% calc(100% - 1.3px),
+    77.78% calc(100% - 2.6px),
+    75% calc(100% - 2.9px),
+    72.22% calc(100% - 3.3px),
+    69.44% calc(100% - 2.6px),
+    66.67% calc(100% - 2.2px),
+    63.89% calc(100% - 3.4px),
+    61.11% calc(100% - 3.3px),
+    58.33% calc(100% - 3.1px),
+    55.56% calc(100% - 3.8px),
+    52.78% calc(100% - 3.1px),
+    50% calc(100% - 2.2px),
+    47.22% calc(100% - 1.9px),
+    44.44% calc(100% - 1.9px),
+    41.67% calc(100% - 2.5px),
+    38.89% calc(100% - 2.5px),
+    36.11% calc(100% - 2.2px),
+    33.33% calc(100% - 2.2px),
+    30.56% calc(100% - 2.8px),
+    27.78% calc(100% - 3.8px),
+    25% calc(100% - 2.7px),
+    22.22% calc(100% - 1.6px),
+    19.44% calc(100% - 1.5px),
+    16.67% calc(100% - 1.8px),
+    13.89% calc(100% - 1.7px),
+    11.11% calc(100% - 2.4px),
+    8.33% calc(100% - 2.4px),
+    5.56% calc(100% - 3.3px),
+    2.78% calc(100% - 2.7px),
+    0% calc(100% - 4.6px),
+    2.2px 95.83%,
+    2.2px 91.67%,
+    2.4px 87.5%,
+    1.7px 83.33%,
+    1.9px 79.17%,
+    0.7px 75%,
+    0.9px 70.83%,
+    0.5px 66.67%,
+    0px 62.5%,
+    0.5px 58.33%,
+    1.5px 54.17%,
+    1.7px 50%,
+    1.7px 45.83%,
+    4.5px 41.67%,
+    3.6px 37.5%,
+    2.2px 33.33%,
+    2.2px 29.17%,
+    1.1px 25%,
+    0.4px 20.83%,
+    1.6px 16.67%,
+    2.4px 12.5%,
+    2.5px 8.33%,
+    2.5px 4.17%
+  );
+  width: 224px;
+  padding: 17px 19px 19px;
+  background: none;
+  border: 0;
+}
+.hero__card::before,
+.hero__card::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  clip-path: var(--torn);
+}
+.hero__card::before {
+  inset: -1px;
+  background: rgba(43, 37, 35, 0.34);
+}
+.hero__card::after {
+  inset: 0;
+  background: var(--lh-paper) url(/assets/img/lokta.webp?v=13) 0 0 / 640px;
+}
+/* The bottom leaves hang below the hero. `clip` instead of `hidden`, so focusing a character can never scroll the picture inside its frame */
+.hero {
+  overflow: clip;
+}
+
+/* The hero ends as a terrace, not a straight cut: a second picture carries the field on below the drawing and hangs under the hero's own box, so the sky, the wordmark and the seven keep their places. It lies behind the seven, so the ground is soft and they stay sharp */
+.hero__ground {
+  left: 0;
+  top: 100%;
+  width: 100%;
+  height: auto;
+  margin-top: -3.125%;
+  animation: lh-land 2s var(--ease) 0.15s both;
+}
+@supports (overflow-x: clip) {
+  .hero {
+    --edge: calc(var(--land) / 9);
+    overflow-x: clip;
+    overflow-y: visible;
+    margin-bottom: calc(var(--edge) * 0.85);
+  } /* the new ground is 1/9 of the scene's height; .85, because the wave only touches its lowest point once */
+  .hero__pan {
+    bottom: calc(var(--edge) * -1);
+  }
+  .hero__scene {
+    bottom: var(--edge);
+  }
+}
+
+/* Sky, alive: each cloud drifts a little way and back and rides a slow swell; three far clouds, smaller and fainter, go the other way; a third flock crosses high and far; mist slides along the foot of the range. All of it stops when motion is reduced. */
+.cloud {
+  animation: lh-cloud var(--t, 50s) ease-in-out var(--d, 0s) infinite alternate,
+    lh-swell var(--b, 13s) ease-in-out infinite alternate;
+}
+@keyframes lh-cloud {
+  from {
+    transform: translateX(calc(var(--run, 4.5vw) * -1));
+  }
+  to {
+    transform: translateX(var(--run, 4.5vw));
+  }
+}
+@keyframes lh-swell {
+  from {
+    translate: 0 -0.28vw;
+  }
+  to {
+    translate: 0 0.28vw;
+  }
+}
+.cloud--1 {
+  --t: 46s;
+  --b: 13s;
+}
+.cloud--2 {
+  --t: 64s;
+  --b: 17s;
+  --d: -20s;
+}
+.cloud--3 {
+  --t: 54s;
+  --b: 15s;
+  --d: -31s;
+}
+.cloud--4 {
+  --t: 72s;
+  --b: 19s;
+  --d: -9s;
+}
+.cloud--far {
+  --run: -2.2vw;
+  --t: 84s;
+  opacity: 0.27;
+}
+.cloud--5 {
+  --x: 4.5%;
+  --y: 28%;
+  --w: 3.3vw;
+  --d: -12s;
+  --b: 21s;
+}
+.cloud--6 {
+  --x: 89%;
+  --y: 30%;
+  --w: 3.5vw;
+  --d: -47s;
+  --b: 23s;
+}
+.cloud--7 {
+  --x: 38%;
+  --y: 6%;
+  --w: 2.8vw;
+  --d: -30s;
+  --b: 25s;
+  opacity: 0.2;
+}
+.hero__birds--3 {
+  top: 29%;
+  width: 3.6%;
+  min-width: 40px;
+  opacity: 0.2;
+  animation: lh-fly-back 200s linear -118s infinite;
+}
+@keyframes lh-fly-back {
+  from {
+    transform: translate(2900%, -30%);
+  }
+  to {
+    transform: translate(-150%, 50%);
+  }
+}
+.mist {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  aspect-ratio: 5.5 / 1;
+  background: radial-gradient(
+    closest-side,
+    #fbfaf6 24%,
+    rgba(251, 250, 246, 0)
+  );
+  opacity: 0.5;
+  pointer-events: none;
+  animation: lh-mist var(--t, 60s) ease-in-out var(--d, 0s) infinite alternate;
+}
+@keyframes lh-mist {
+  from {
+    transform: translateX(-9%);
+  }
+  to {
+    transform: translateX(9%);
+  }
+}
+.mist--1 {
+  --x: 6%;
+  --y: 49%;
+  --w: 30%;
+  --t: 58s;
+}
+.mist--2 {
+  --x: 58%;
+  --y: 50%;
+  --w: 36%;
+  --t: 74s;
+  --d: -30s;
+  opacity: 0.38;
+  animation-direction: alternate-reverse;
+}
+@media (max-width: 600px) {
+  .cloud {
+    --run: 7vw;
+  }
+  .cloud--far {
+    --run: -4vw;
+  }
+  .cloud--5 {
+    --x: 40%;
+    --y: 13%;
+    --w: 7vw;
+  }
+  .cloud--6 {
+    --x: 88%;
+    --y: 21%;
+    --w: 7vw;
+  }
+  .cloud--7 {
+    display: none;
+  }
+  .hero__birds--3 {
+    top: 19%;
+    animation-duration: 120s;
+    animation-delay: -70s;
+  }
+  @keyframes lh-fly-back {
+    from {
+      transform: translate(1100%, -30%);
+    }
+    to {
+      transform: translate(-150%, 50%);
+    }
+  }
+}
+

@@ -1,0 +1,120 @@
+/* ---------- V4 footer: the end of the day in the hills ---------- */
+/* The seven stand on a ridge to see you out, at the hero's scale and in the hero's order */
+.foot__ridge {
+  position: relative;
+  padding-top: 72px;
+  overflow: hidden;
+}
+.foot__bye {
+  position: relative;
+  z-index: 1;
+  max-width: 22em;
+  margin: 0 auto 40px;
+  padding-inline: var(--gutter);
+  text-align: center;
+  font: 400 clamp(24px, 2.6vw, 38px) / 1.2 var(--lh-serif);
+  text-wrap: balance;
+}
+.foot__ridge {
+  background: linear-gradient(var(--lh-hills-green), var(--lh-hills-green)) 0
+    100% / 100% 5vw no-repeat;
+} /* the footer's green, showing under the wave of the terrace */
+.foot__ridge + .foot__land {
+  position: relative;
+  margin-top: -1px;
+} /* no hairline of paper where a fraction of a pixel is rounded */
+.foot__scene {
+  position: relative;
+  margin-top: -13%;
+} /* the picture's own empty sky lies behind the words */
+.foot__scene > *,
+.foot__cast li {
+  position: absolute;
+}
+.foot__scene > .foot__dusk {
+  position: static;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.foot__cast {
+  inset: 0;
+}
+.foot__cast li {
+  left: calc(var(--x) * 1%);
+  top: calc(var(--y) * 1%);
+  width: calc(var(--w) * 1%);
+}
+.foot__cast a,
+.foot__cast img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.foot__cast img {
+  transform-origin: 50% 100%;
+  transition: scale 0.6s var(--ease);
+}
+.foot__cast a:hover img,
+.foot__cast a:focus-visible img {
+  scale: 1.05;
+}
+.glow {
+  left: calc(var(--x) * 1%);
+  top: calc(var(--y) * 1%);
+  width: calc(var(--w) * 1%);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(247, 190, 92, 0.75),
+    rgba(224, 150, 58, 0.28) 45%,
+    rgba(224, 150, 58, 0)
+  );
+  pointer-events: none;
+}
+.glow--fire {
+  aspect-ratio: 2 / 1;
+  animation: lh-ember 2.6s ease-in-out infinite alternate;
+}
+@keyframes lh-ember {
+  from {
+    opacity: 0.62;
+  }
+  40% {
+    opacity: 0.9;
+  }
+  60% {
+    opacity: 0.74;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* The links rest in the hill itself */
+.foot__land .foot__nav,
+.foot--slim .foot__land .foot__nav {
+  padding-block: 64px 80px;
+}
+.foot__land .foot__nav ul a,
+.foot__land .foot__bag {
+  color: var(--lh-paper);
+}
+.foot__land .foot__nav ul a:hover,
+.foot__land .foot__bag:hover {
+  color: var(--lh-paper);
+  text-decoration-color: currentColor;
+}
+@media (min-width: 900px) {
+  .foot__ridge {
+    padding-top: 104px;
+  }
+  .foot__bye {
+    margin-bottom: 56px;
+  }
+  .foot__land .foot__nav,
+  .foot--slim .foot__land .foot__nav {
+    padding-block: 88px 104px;
+  }
+}
+

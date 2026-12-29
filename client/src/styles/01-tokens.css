@@ -1,0 +1,106 @@
+/* Laali Hills website. Tokens from 05_colour/LaaliHills_tokens.css (handover Edition 1).
+   Brand rules kept: paper ground, ink type, one red; radius 0; no shadows or gradient fills. */
+:root {
+  --lh-laali-red: #a62a34;
+  --lh-paper: #f1f0ec; /* the guide's paper is #F3EEE5; cooled to a silver white for the website (asked for on 2026-12-22); the lokta tile is coloured to match */
+  --lh-ink: #2b2523;
+  --lh-hills-green: #34503f;
+  --lh-soil: #5c3b2b;
+  --lh-muted: #6a5f5a;
+  --lh-field: #faf9f7;
+  --rule: rgba(43, 37, 35, 0.14);
+  --lh-serif: "Marcellus", Georgia, serif;
+  --lh-sans: "Jost", system-ui, sans-serif;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --gutter: 16px;
+  --section: 96px;
+  --nav-h: 64px;
+}
+@media (min-width: 768px) {
+  :root {
+    --gutter: 48px;
+    --section: 144px;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html.is-ready {
+  scroll-behavior: smooth;
+} /* set by site.js once the page stands, so a link from another page lands at once instead of sliding down from the top */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+body {
+  margin: 0;
+  font: 400 17px/1.6 var(--lh-sans);
+  background: var(--lh-paper);
+  color: var(--lh-ink);
+  -webkit-font-smoothing: antialiased;
+}
+#root {
+  display: contents;
+}
+img {
+  max-width: 100%;
+  height: auto;
+}
+a {
+  color: inherit;
+}
+a:hover {
+  color: var(--lh-laali-red);
+}
+:focus-visible {
+  outline: 2px solid var(--lh-laali-red);
+  outline-offset: 3px;
+}
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+}
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+button {
+  font: inherit;
+  color: inherit;
+}
+section[id] {
+  scroll-margin-top: var(--nav-h);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.skip {
+  position: absolute;
+  left: 8px;
+  top: -64px;
+  z-index: 40;
+  padding: 8px 16px;
+  background: var(--lh-ink);
+  color: var(--lh-paper);
+}
+.skip:hover {
+  color: var(--lh-paper);
+}
+.skip:focus {
+  top: 8px;
+}

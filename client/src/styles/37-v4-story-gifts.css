@@ -1,0 +1,452 @@
+/* Story page: a way on wherever a part of the story ends on something you can buy */
+.way .shelf__stick > .btn {
+  justify-self: start;
+  margin-top: 28px;
+}
+.s-go {
+  justify-content: center;
+  margin-top: clamp(40px, 5vw, 64px);
+}
+
+/* ---------- Scan the pack: a slim line under the people, not a section of its own ---------- */
+.scan {
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr);
+  width: min(100% - 2 * var(--gutter), 1200px);
+  margin: 16px auto 0;
+  background: var(--lh-field);
+}
+.scan__pic {
+  contain: size;
+} /* as tall as the words beside it */
+.scan__pic img {
+  object-position: 36% 50%;
+}
+.scan__words {
+  display: grid;
+  gap: 6px;
+  padding: 18px;
+}
+.scan__words .label {
+  font-size: 12px;
+}
+.scan__words .label svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+}
+.scan__words h3 {
+  font: 400 clamp(20px, 2vw, 28px) / 1.15 var(--lh-serif);
+  text-wrap: balance;
+}
+.scan__words p:last-child {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--lh-muted);
+  text-wrap: balance;
+}
+@media (min-width: 900px) {
+  .scan {
+    grid-template-columns: 248px minmax(0, 1fr);
+    margin-top: 24px;
+  }
+  .scan__words {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px 48px;
+    align-items: center;
+    padding: 36px 48px;
+  }
+  .scan__words h3 {
+    grid-column: 1;
+  }
+  .scan__words p:last-child {
+    grid-area: 1 / 2 / span 2 / auto;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+}
+
+/* ---------- Gifts: the moment, the question and its answer on one screen; then the three sets in one even row ---------- */
+.gifts {
+  padding-bottom: 64px;
+}
+.gifts__wrap {
+  margin-bottom: 56px;
+}
+.gifts__in {
+  display: grid;
+  gap: 36px;
+}
+.gifts__words .display {
+  font-size: clamp(42px, 5vw, 76px);
+}
+.gifts__words .lead {
+  margin-top: 20px;
+}
+.gifts__pic {
+  aspect-ratio: 5 / 4;
+}
+.finder {
+  display: grid;
+  gap: 16px;
+}
+.finder__ask {
+  font: 400 clamp(24px, 2vw, 30px) / 1.2 var(--lh-serif);
+}
+.finder__who {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.finder__who button {
+  min-height: 52px;
+  padding: 6px 10px;
+  border: 1px solid rgba(241, 240, 236, 0.6);
+  background: none;
+  color: var(--lh-paper);
+  font: 500 12px/1.4 var(--lh-sans);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.5s, color 0.5s, border-color 0.5s;
+}
+.finder__who button:hover {
+  background: rgba(241, 240, 236, 0.16);
+  border-color: var(--lh-paper);
+}
+.finder__who button[aria-pressed="true"] {
+  background: var(--lh-paper);
+  border-color: var(--lh-paper);
+  color: var(--lh-ink);
+}
+.finder__out {
+  display: grid;
+  gap: 20px;
+  padding: 28px 24px;
+  background-color: var(--lh-paper);
+  color: var(--lh-ink);
+}
+.finder__out > * {
+  animation: lh-pop 0.7s var(--ease) both;
+}
+.finder__line {
+  font: 400 clamp(21px, 1.8vw, 26px) / 1.3 var(--lh-serif);
+  text-wrap: balance;
+}
+.finder__pick {
+  display: grid;
+  gap: 8px;
+}
+.finder__pick .who-row {
+  --face: 32px;
+  margin-top: 0;
+}
+.finder__pick .title button,
+.line2__set .title button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.finder__pick .title button:hover {
+  color: var(--lh-laali-red);
+}
+.gifts .finder__out .label {
+  color: var(--lh-muted);
+}
+.gifts .finder__out .buy {
+  border-top-color: var(--rule);
+}
+.gifts__sub {
+  margin-top: 64px;
+}
+.gifts__grid {
+  display: grid;
+  gap: 24px;
+  margin-top: 24px;
+}
+/* A paper card on the red, so the red boxes stand clear of it; the card turns to ink under the pointer, and for the set the finder names */
+.gift {
+  --lh-muted: #6a5f5a;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  background: var(--lh-paper);
+  color: var(--lh-ink);
+  transition: background-color 0.6s var(--ease), color 0.6s var(--ease);
+}
+.gift::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url(/assets/img/lokta.webp?v=13) 0 0 / 640px;
+  transition: opacity 0.6s var(--ease);
+}
+.gift .label {
+  color: var(--lh-muted);
+  transition: color 0.6s var(--ease);
+}
+.gift :focus-visible {
+  outline-color: var(--lh-laali-red);
+}
+.gift.is-pick {
+  --lh-muted: rgba(241, 240, 236, 0.78);
+  background: var(--lh-ink);
+  color: var(--lh-paper);
+}
+.gift.is-pick::before {
+  opacity: 0;
+}
+.gift.is-pick .btn {
+  background: var(--lh-paper);
+  border-color: var(--lh-paper);
+  color: var(--lh-ink);
+}
+.gift.is-pick :focus-visible {
+  outline-color: var(--lh-paper);
+}
+@media (hover: hover) {
+  .gift:hover {
+    --lh-muted: rgba(241, 240, 236, 0.78);
+    background: var(--lh-ink);
+    color: var(--lh-paper);
+  }
+  .gift:hover::before {
+    opacity: 0;
+  }
+  .gift:hover .btn {
+    background: var(--lh-paper);
+    border-color: var(--lh-paper);
+    color: var(--lh-ink);
+  }
+  .gift:hover :focus-visible {
+    outline-color: var(--lh-paper);
+  }
+  .gift .btn:hover {
+    background: var(--lh-laali-red);
+    border-color: var(--lh-laali-red);
+    color: var(--lh-paper);
+  }
+}
+.gift__img {
+  display: block;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  cursor: pointer;
+  aspect-ratio: 4 / 3;
+  background: none;
+}
+.gift__img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 1.2s var(--ease);
+}
+.gift:hover .gift__img img {
+  scale: 1.05;
+}
+.gift__body {
+  --face: 32px;
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr auto auto;
+  gap: 8px;
+  padding: 28px 24px;
+} /* kind, name, words, faces, price: each on the same line across the row */
+.gift__body > p:not(.label) {
+  max-width: 34em;
+}
+.gift .faces {
+  margin-top: 8px;
+}
+.gift .buy {
+  margin-top: 8px;
+  border-top-color: color-mix(in srgb, currentColor 22%, transparent);
+}
+.gift.is-pick .gift__body .label::after {
+  content: " \00B7  our pick";
+}
+@media (min-width: 600px) and (max-width: 999px) {
+  /* tablets: each set is a row, picture beside words */
+  .gift {
+    flex-direction: row;
+  }
+  .gift__img {
+    flex: 0 0 42%;
+    aspect-ratio: 1;
+  }
+}
+@media (min-width: 600px) {
+  .gifts__pic {
+    aspect-ratio: 4 / 3;
+  }
+  .gifts__pic img {
+    object-position: 50% 34%;
+  } /* the face and the open box both stay in */
+  .finder__who {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .finder__who button {
+    min-height: 48px;
+    padding: 0 20px;
+  }
+}
+@media (min-width: 1000px) {
+  .gifts {
+    padding-bottom: 96px;
+  }
+  .gifts__wrap {
+    margin-bottom: 88px;
+  }
+  .gifts__in {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-rows: auto 1fr;
+    gap: 40px clamp(40px, 5vw, 72px);
+  }
+  .gifts__pic {
+    grid-area: 1 / 2 / span 2 / auto;
+    aspect-ratio: auto;
+    contain: size;
+  } /* as tall as the words and the finder together */
+  .finder {
+    align-self: end;
+  }
+  .finder__out {
+    padding: 32px 36px;
+  }
+  .gifts__pic img {
+    object-position: 50%;
+  }
+  .gifts__sub {
+    margin-top: 88px;
+  }
+  .gifts__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .gift__img {
+    aspect-ratio: 1;
+  }
+}
+
+@media (min-width: 1000px) and (max-width: 1199px) {
+  .finder__who button {
+    padding: 0 12px;
+    letter-spacing: 0.12em;
+  }
+} /* all four answers in one row */
+.qty-row .btn {
+  padding-inline: 12px;
+  white-space: nowrap;
+}
+
+/* A phrase that should stay on one line when there is room for it */
+.keep {
+  display: inline-block;
+}
+.who3 .display {
+  font-size: clamp(42px, 5vw, 72px);
+}
+/* Short lines under a small heading: even lengths, so no word is left alone on the last one */
+.sec-head .lead,
+.stop p:not(.label),
+.ritual__steps p,
+.unbox p,
+.ledger p,
+.aud p,
+.foot__promise p {
+  text-wrap: balance;
+}
+@media (max-width: 599px) {
+  .stop .label {
+    font-size: 12px;
+    letter-spacing: 0.08em;
+  }
+} /* height, district and kind on one line */
+
+/* ---------- Who goes inside: a gift box the buyer fills. The ring marks the one chosen ---------- */
+.inside {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.inside legend {
+  padding: 0 0 12px;
+  font: 400 22px/1.2 var(--lh-serif);
+}
+.inside__row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.inside label {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  font: 500 12px/1.2 var(--lh-sans);
+  cursor: pointer;
+}
+.inside input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.inside img {
+  width: calc(100% - 6px);
+  max-width: 48px;
+  height: auto;
+  border-radius: 50%;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition: outline-color 0.3s;
+}
+.inside label:hover img {
+  outline-color: var(--rule);
+}
+.inside input:checked + img {
+  outline-color: var(--lh-laali-red);
+}
+.inside input:checked ~ span {
+  color: var(--lh-laali-red);
+}
+.inside input:focus-visible + img {
+  outline-color: var(--lh-ink);
+}
+.inside .note {
+  min-height: 3em;
+  margin-top: 12px;
+}
+@media (max-width: 479px) {
+  .inside__row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px 8px;
+  }
+  .inside img {
+    max-width: 56px;
+  }
+}
+#shop,
+#strip {
+  scroll-margin-top: var(--nav-h);
+} /* "Choose yours" lands under the menu bar, like the sections */
+

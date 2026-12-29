@@ -1,0 +1,146 @@
+/* ---------- Shop ---------- */
+.shop {
+  padding-block: var(--section);
+}
+.shop__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+}
+.filters {
+  display: flex;
+  gap: 8px;
+}
+.filters button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--lh-ink);
+  background: none;
+  font: 500 13px/1 var(--lh-sans);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.25s, color 0.25s;
+}
+.filters button:hover {
+  color: var(--lh-laali-red);
+}
+.filters button[aria-pressed="true"] {
+  background: var(--lh-ink);
+  color: var(--lh-paper);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 48px 16px;
+  margin-top: 48px;
+}
+@media (min-width: 768px) {
+  .grid {
+    gap: 56px 24px;
+  }
+}
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+.card {
+  display: flex;
+  flex-direction: column;
+}
+.card.pop {
+  animation: lh-pop 0.55s var(--ease) calc(var(--i, 0) * 70ms) both;
+}
+.card__stage {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  padding: 24px 16px 0;
+  border: 0;
+  background: var(--ground);
+  overflow: hidden;
+  cursor: pointer;
+}
+.card__stage img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  transition: translate 0.6s var(--ease), scale 0.8s var(--ease);
+}
+.card__stage:hover img {
+  translate: 0 -10px;
+}
+.card__stage--photo {
+  padding: 0;
+}
+.card__stage--photo img {
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+.card__stage--photo:hover img {
+  translate: none;
+  scale: 1.05;
+}
+.card .label {
+  margin-top: 20px;
+}
+.card .title {
+  margin: 6px 0 4px;
+}
+.card__meta {
+  font-size: 14px;
+  color: var(--lh-muted);
+}
+.buy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+}
+.card__meta {
+  margin-bottom: 16px;
+}
+.card .buy {
+  margin-top: auto;
+} /* price and button line up across a row, however the text above wraps */
+.price {
+  font: 500 17px/1 var(--lh-sans);
+}
+.price--lg {
+  font-size: 22px;
+}
+@media (max-width: 559px) {
+  .card .buy .btn {
+    width: 100%;
+  }
+  .card .label {
+    font-size: 11px;
+  }
+}
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  font-size: 15px;
+  font-weight: 500;
+}
+.facts li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.facts svg {
+  width: 24px;
+  height: 24px;
+}
+

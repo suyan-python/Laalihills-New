@@ -1,0 +1,223 @@
+/* =====================================================================
+   V3: for her. Plain words, four doors into the shop, a shop bar on phones.
+   Lavender joins as the colour of rest: a soft ground and the rings of each pause.
+   ===================================================================== */
+@view-transition {
+  navigation: auto;
+}
+:root {
+  --lh-lavender: #e7e0ef;
+  --lh-lavender-ink: #5f4f80;
+}
+.lav {
+  background: var(--lh-lavender);
+}
+.lav .label {
+  color: var(--lh-lavender-ink);
+}
+.pause::before,
+.pause::after {
+  border-color: rgba(95, 79, 128, 0.28);
+}
+
+h2.intro__line {
+  font-size: clamp(34px, 4.4vw, 64px);
+  line-height: 1.1;
+  max-width: 14em;
+}
+
+/* Four doors */
+.doors {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 48px 16px;
+  padding-bottom: var(--section);
+}
+.door {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  text-decoration: none;
+}
+.door:hover {
+  color: inherit;
+}
+.door__img {
+  display: block;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.door__img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 1.6s var(--ease);
+}
+.door:hover .door__img img {
+  scale: 1.05;
+}
+.door__line {
+  font: 400 clamp(20px, 1.9vw, 28px) / 1.2 var(--lh-serif);
+  text-wrap: balance;
+}
+.door__go {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  font: 500 12px/1 var(--lh-sans);
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 8px;
+  transition: color 0.5s;
+}
+.door:hover .door__go {
+  color: var(--lh-laali-red);
+}
+@media (min-width: 900px) {
+  .doors {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 32px;
+  }
+  .door:nth-child(even) {
+    margin-top: 80px;
+  }
+}
+
+.card__mood {
+  margin: 0 auto 10px;
+  max-width: 15em;
+  font: 400 17px/1.4 var(--lh-serif);
+  text-wrap: balance;
+}
+
+/* For her: the picture stays while the words pass */
+.her {
+  display: grid;
+}
+.her__img {
+  aspect-ratio: 4 / 5;
+}
+.her__text {
+  padding: 72px var(--gutter) 96px;
+}
+.her__text > p:not(.label) {
+  margin-top: 20px;
+  max-width: 30em;
+}
+.her__turn {
+  margin-top: 64px;
+  font: 400 clamp(26px, 2.6vw, 38px) / 1.2 var(--lh-serif);
+  max-width: 16em;
+  text-wrap: balance;
+}
+.her__text > p.her__close {
+  margin: 64px 0 40px;
+  font: 400 clamp(24px, 2.2vw, 32px) / 1.25 var(--lh-serif);
+  color: var(--lh-lavender-ink);
+  max-width: 18em;
+  text-wrap: balance;
+}
+@media (min-width: 900px) {
+  .her {
+    grid-template-columns: 5fr 6fr;
+    align-items: start;
+  }
+  .her__img {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    aspect-ratio: auto;
+  }
+  .her__text {
+    padding: 160px clamp(40px, 7vw, 120px);
+  }
+}
+.essence__text > p:not(.label, .lead, .essence__close) {
+  max-width: 30em;
+  color: var(--lh-muted);
+}
+.essence__text .lead {
+  margin-bottom: 20px;
+}
+
+@media (min-width: 900px) {
+  .aud--4 {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 32px;
+  }
+}
+
+/* Phones: the shop is always one thumb away */
+.tabbar {
+  display: none;
+}
+@media (max-width: 767px) {
+  body {
+    padding-bottom: 62px;
+  }
+  .tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 19;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--lh-paper);
+    border-top: 1px solid var(--rule);
+  }
+  .tabbar > * {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 5px;
+    padding: 10px 0 9px;
+    border: 0;
+    background: none;
+    color: var(--lh-ink);
+    font: 500 12px/1 var(--lh-sans);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .tabbar svg {
+    width: 25px;
+    height: 25px;
+  }
+  .tabbar use {
+    stroke-width: 2.5;
+  }
+  .tabbar [href$="#bag"] use,
+  .tabbar [data-bag-open] use {
+    stroke-width: 1.4;
+  }
+  .tabbar .bag-count {
+    top: 4px;
+    right: auto;
+    left: calc(50% + 6px);
+  }
+  .toast {
+    bottom: 78px;
+  }
+}
+
+.mood {
+  font: 400 clamp(22px, 2vw, 28px) / 1.3 var(--lh-serif);
+  max-width: 20em;
+  text-wrap: balance;
+}
+.mood + .lead {
+  margin-top: 0;
+  font-size: 17px;
+  color: var(--lh-muted);
+}
+.prose ul + p {
+  margin-top: 12px;
+}
+

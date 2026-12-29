@@ -1,0 +1,29 @@
+/* ---------- Toast ---------- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  max-width: calc(100% - 32px);
+  padding: 10px 12px 10px 20px;
+  background: var(--lh-ink);
+  color: var(--lh-paper);
+  translate: -50% 16px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s, translate 0.3s var(--ease), visibility 0.3s;
+}
+.toast.is-on {
+  opacity: 1;
+  translate: -50% 0;
+  visibility: visible;
+}
+.toast .link {
+  color: var(--lh-paper);
+  white-space: nowrap;
+  min-height: 40px;
+}
+

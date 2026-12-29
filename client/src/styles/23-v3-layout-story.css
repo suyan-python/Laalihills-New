@@ -1,0 +1,40 @@
+/* ---------- V3 layout: Our story ---------- */
+.say--page {
+  padding-top: 96px;
+}
+.say--page .label {
+  justify-content: center;
+}
+.say--page .say__line {
+  font-size: clamp(40px, 6.4vw, 104px);
+}
+.way .shelf__goods {
+  display: block;
+}
+.way__pic {
+  aspect-ratio: 3 / 2;
+  margin-bottom: 40px;
+}
+.way__pic img {
+  object-position: 50% 28%;
+}
+.way .meter {
+  margin-top: 32px;
+}
+.way .stop:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+@media (min-width: 1024px) {
+  .say--page {
+    padding-top: 144px;
+  }
+  .way .shelf__goods {
+    padding-block: 120px;
+  }
+}
+@media (min-width: 1024px) and (max-height: 820px) {
+  .shelf__pic {
+    display: none;
+  }
+} /* short laptop screens: the side must fit on screen */
+

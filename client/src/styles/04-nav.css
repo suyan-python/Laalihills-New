@@ -1,0 +1,192 @@
+/* ---------- Nav (fixed; turns solid once you scroll) ---------- */
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  height: var(--nav-h);
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid transparent;
+  transition: background-color 0.35s, border-color 0.35s;
+}
+.nav.is-solid,
+.nav[data-open="true"] {
+  background: var(--lh-paper);
+  border-bottom-color: var(--rule);
+}
+.nav a {
+  text-decoration: none;
+}
+.nav__menu {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+.nav__brand {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+.nav__brand img {
+  display: block;
+  width: min(172px, calc(100vw - 128px));
+  height: auto;
+} /* the two words, with a gap for the mark */
+.nav__brand::after {
+  content: "";
+  position: absolute;
+  left: 51.15%;
+  top: 50.03%;
+  width: 13%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: url("/assets/logo/name_bloom.svg") center / contain no-repeat;
+  animation: lh-settle 10s cubic-bezier(0.35, 0.45, 0.5, 1) backwards;
+} /* the logo mark, its own piece so it can turn: two petals round, slowly, once as the page opens */
+.nav__links {
+  display: none;
+  font: 500 13px/1 var(--lh-sans);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.nav[data-open="true"] .nav__links {
+  display: block;
+  position: absolute;
+  top: var(--nav-h);
+  left: 0;
+  right: 0;
+  padding: 8px var(--gutter) 24px;
+  background: var(--lh-paper);
+  border-bottom: 1px solid var(--lh-ink);
+}
+.nav[data-open="true"] .nav__links a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+}
+.nav__links a {
+  transition: color 0.25s;
+  text-underline-offset: 6px;
+}
+.nav__links a.is-here {
+  color: var(--lh-laali-red);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+.nav__bag {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid transparent;
+  background: none;
+  font: 500 13px/1 var(--lh-sans);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.25s, color 0.25s;
+}
+.nav__bag svg {
+  width: 20px;
+  height: 20px;
+}
+.nav__bag use {
+  stroke-width: 1.5;
+}
+.nav__bag-txt {
+  display: none;
+}
+.bag-count {
+  position: absolute;
+  top: 3px;
+  right: 0;
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  background: var(--lh-laali-red);
+  color: var(--lh-paper);
+  font-size: 11px;
+  letter-spacing: 0;
+}
+@media (min-width: 601px) {
+  .nav__brand img {
+    width: 183px;
+  }
+}
+.nav__bag.bump .bag-count {
+  animation: lh-bump 0.5s var(--ease);
+}
+@media (min-width: 1024px) {
+  :root {
+    --nav-h: clamp(64px, 4.16vw, 80px);
+  }
+  .nav {
+    padding: 0 3.3%;
+    font-size: clamp(12px, 0.68vw, 14px);
+  }
+  .nav__menu {
+    display: none;
+  }
+  .nav__brand {
+    z-index: 1;
+  }
+  .nav__brand img {
+    width: 10.4vw;
+    min-width: 168px;
+  }
+  .bag-count {
+    position: static;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    font-size: 12px;
+  }
+  .nav__links {
+    display: flex;
+    flex: 1;
+    justify-content: space-between;
+    align-items: center;
+    margin-right: 2.2vw;
+    font-size: inherit;
+  }
+  .nav__l,
+  .nav__r {
+    display: flex;
+    align-items: center;
+    gap: 2.2vw;
+  }
+  .nav__bag {
+    border-color: var(--lh-ink);
+    padding: 0 0.9em 0 1.1em;
+    min-height: 40px;
+    font-size: inherit;
+  }
+  .nav__bag:hover {
+    background: var(--lh-ink);
+    color: var(--lh-paper);
+  }
+  .nav__bag svg {
+    display: none;
+  }
+  .nav__bag-txt {
+    display: inline;
+  }
+}
+

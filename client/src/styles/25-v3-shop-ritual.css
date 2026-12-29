@@ -1,0 +1,157 @@
+/* =====================================================================
+   V3 balance. The menu bar stays; the phone hero shows all seven; products sit in one even row.
+   ===================================================================== */
+.nav.is-away {
+  translate: none;
+}
+
+/* A line of the shop: header in its colour, then four plates in one even row */
+.line2__head {
+  display: grid;
+}
+.line2__words {
+  align-self: center;
+  padding: 72px var(--gutter) 56px;
+}
+.line2__words h2 {
+  margin-top: 20px;
+  font: 400 clamp(34px, 4.4vw, 68px) / 1.06 var(--lh-serif);
+  letter-spacing: -0.01em;
+  max-width: 11em;
+  text-wrap: balance;
+}
+.line2__words > p:not(.label) {
+  margin-top: 24px;
+  max-width: 30em;
+}
+.line2__pic {
+  aspect-ratio: 4 / 3;
+}
+@media (min-width: 900px) {
+  .line2__head {
+    grid-template-columns: 1fr 1fr;
+    min-height: 70vh;
+  }
+  .line2__words {
+    padding: 96px clamp(40px, 6vw, 104px);
+  }
+  .line2__pic {
+    aspect-ratio: auto;
+    height: 100%;
+    min-height: 460px;
+  }
+  .line2--rev .line2__pic {
+    order: -1;
+  }
+}
+.goods {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 56px 16px;
+  padding-block: 72px var(--section);
+}
+@media (min-width: 1024px) {
+  .goods {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 48px 32px;
+    padding-block: 112px var(--section);
+  }
+}
+.goods .item__name {
+  font-size: clamp(24px, 2.3vw, 36px);
+}
+.goods .item__mood {
+  min-height: 4.05em;
+} /* three lines, so every price and button sits on the same line */
+@media (max-width: 559px) {
+  .goods .item__mood {
+    min-height: 0;
+  }
+}
+
+/* The ritual: three pockets */
+.ritual__steps {
+  gap: 12px;
+}
+.ritual__steps li {
+  padding: 40px 28px 44px;
+  background: var(--lh-paper);
+}
+.ritual__go {
+  margin-top: 56px;
+}
+@media (min-width: 900px) {
+  .ritual__steps {
+    gap: 16px;
+  }
+  .ritual__steps li {
+    padding: 48px 36px 52px;
+  }
+  .ritual__steps li + li {
+    border-left: 0;
+  }
+}
+
+/* ---------- V3 feeling: a pause lands on a photograph, in a paper pocket ---------- */
+.pause--pic {
+  min-height: 76vh;
+  padding: 0;
+  place-items: center;
+}
+.pause--pic::before,
+.pause--pic::after {
+  display: none;
+}
+.pause--pic > .pause__pic {
+  position: absolute;
+  inset: 0;
+  justify-self: stretch;
+  align-self: stretch;
+  width: 100%;
+  height: 100%;
+} /* a grid would otherwise shrink it to fit */
+.pause__card {
+  display: grid;
+  justify-items: center;
+  gap: 28px;
+  max-width: 640px;
+  margin: 112px var(--gutter);
+  padding: 56px clamp(28px, 5vw, 72px) 60px;
+  background: var(--lh-paper);
+}
+.pause__card img {
+  width: 28px;
+  height: 28px;
+}
+.pause__card p {
+  font: 400 clamp(26px, 2.8vw, 40px) / 1.3 var(--lh-serif);
+  text-wrap: balance;
+}
+.corp .corporate__list dd {
+  color: var(--lh-paper);
+}
+
+.pause--pic .pause__pic img {
+  width: 100%;
+  height: 100%;
+} /* the small bloom size above is for the mark, not the photograph */
+
+/* ---------- V3 feeling: Our story ---------- */
+.whom {
+  padding-block: var(--section);
+  background: #dbddda;
+} /* Ani's ground: mist */
+.whom .aud {
+  gap: 12px;
+}
+.whom .aud li {
+  padding: 36px 28px 40px;
+  border-top: 0;
+  background: var(--lh-paper);
+}
+@media (min-width: 900px) {
+  .whom .aud {
+    gap: 16px;
+  }
+}
+

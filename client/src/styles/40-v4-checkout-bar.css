@@ -1,0 +1,164 @@
+/* The four doors on a tablet are wide and low: keep his head in the picture */
+.doorway__pic img:is([src*="door_coffee"], [src*="door_tea"]) {
+  object-position: 50% 60%;
+} /* where the picture is cut wide, keep the glowing tea and the lower rim */
+
+/* Checkout: the bag, delivery and the total, and the price at the end of each delivery area */
+.sum--part {
+  padding-top: 12px;
+  font-size: 15px;
+}
+.sum--part + .sum {
+  border-top: 0;
+  padding-top: 6px;
+}
+.sum--part + .sum:not(.sum--part) {
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+}
+.pay__opt .price {
+  margin-left: auto;
+  font-size: 15px;
+}
+
+/* Holiday bar: a Laali red lintel, carved from both edges up to the words; the right side stops at the cross. Everything stays inside the bar. It scrolls away with the page; the menu sticks */
+.bar {
+  --line: rgba(241, 240, 236, 0.5);
+  position: relative;
+  z-index: 21;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 28px;
+  height: 56px;
+  color: var(--lh-paper);
+  background: linear-gradient(var(--line), var(--line)) 0 4px / 100% 1px
+      no-repeat,
+    linear-gradient(var(--line), var(--line)) 0 calc(100% - 4px) / 100% 1px
+      no-repeat,
+    var(--lh-laali-red);
+}
+.bar[hidden] {
+  display: none;
+}
+.bar::before,
+.bar::after {
+  content: "";
+  height: 46px;
+  background: url(/assets/img/lintel_bar.svg?v=2) 0 0 / 92px 46px round;
+  opacity: 0.85;
+}
+.bar::after {
+  margin-right: 56px;
+  transform: scaleX(-1);
+}
+.bar p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0 20px;
+  margin: 0;
+}
+.bar span {
+  font: 400 18px/1.4 var(--lh-serif);
+}
+.bar i {
+  font-style: normal;
+}
+.bar a {
+  font-size: 14px;
+  line-height: 1.5;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+.bar a:hover {
+  color: inherit;
+  text-decoration-thickness: 2px;
+} /* red would vanish on the red */
+.bar a svg {
+  width: 6px;
+  height: 11px;
+  margin-left: 8px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.bar .x {
+  top: 6px;
+  right: 6px;
+  background: none;
+  color: inherit;
+}
+.bar:not([hidden]) ~ .nav {
+  position: sticky;
+  margin-bottom: calc(-1 * var(--nav-h));
+}
+/* On a phone the carving runs under the words. The hero slides up behind the bar, into its spare sky, so the seven keep their feet on the first screen */
+@media (max-width: 767px) {
+  .bar {
+    grid-template-columns: 100%;
+    gap: 4px;
+    height: auto;
+    padding: 10px 0 9px;
+  }
+  .bar::before {
+    display: none;
+  }
+  .bar::after {
+    margin: 0;
+    height: 28px;
+    background-size: 56px 28px;
+  }
+  .bar p {
+    gap: 0 12px;
+    padding: 0 46px 0 12px;
+  }
+  .bar i {
+    display: none;
+  }
+  .bar .x {
+    top: 0;
+    right: 0;
+  }
+}
+@media (max-width: 600px) {
+  .bar:not([hidden]) ~ .nav {
+    margin-bottom: calc(-1 * var(--nav-h) - 40px);
+  }
+  .bar:not([hidden]) ~ main .hero__clouds {
+    top: 40px;
+  }
+}
+
+/* Checkout: the gift note is written on the card itself */
+.check svg {
+  width: 24px;
+  height: 24px;
+  color: var(--lh-laali-red);
+}
+.gift-note[hidden] {
+  display: none;
+}
+.checkout .gift-card {
+  justify-items: center;
+  gap: 4px;
+  padding: 20px 20px 12px;
+  border: 1px solid var(--lh-laali-red);
+  background: var(--lh-paper) url(/assets/img/lokta.webp?v=13) 0 0 / 640px;
+}
+.checkout .gift-card textarea {
+  border: 0;
+  background: none;
+  padding: 8px 0;
+  font: 400 20px/1.45 var(--lh-serif);
+  text-align: center;
+  resize: none;
+  field-sizing: content;
+  min-height: 104px;
+}
+.gift-note .note {
+  margin-top: 10px;
+}
+

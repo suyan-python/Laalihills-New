@@ -1,0 +1,199 @@
+/* Doors: each is a card with its picture, a name with its icon at the far end of the same line, a line of words, and a button that is the foot of the card. No box inside a box. A list on phones, two across on tablets, four on desktop. */
+.say2 .doors {
+  grid-template-columns: 1fr;
+  gap: 10px;
+  padding-bottom: 0;
+}
+.doorway {
+  --in: 16px;
+  grid-template-columns: minmax(104px, 38%) 1fr;
+  align-content: stretch;
+  gap: 0;
+  padding: 0;
+  background: none;
+}
+.doorway__pic {
+  position: relative;
+  aspect-ratio: auto;
+  margin: 0;
+}
+.doorway__pic img {
+  position: absolute;
+  inset: 0;
+}
+.doorway__body {
+  display: grid;
+  grid-template: auto 1fr auto / 1fr auto;
+  gap: 6px 8px;
+  min-height: 156px;
+  padding: 14px var(--in) 0;
+  background: var(--tint);
+}
+.doorway__word {
+  align-self: center;
+  padding: 0;
+  font-size: clamp(26px, 2.6vw, 40px);
+}
+.doorway__chip {
+  grid-area: 1 / 2;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-right: -2px;
+  color: var(--deep);
+}
+.doorway__chip svg {
+  width: 34px;
+  height: 34px;
+}
+.doorway__chip use {
+  stroke-width: 2.4;
+}
+.doorway__chip img {
+  width: 26px;
+  height: 26px;
+} /* the makers carry the logo mark, as large as the drawn part of the other icons */
+.doorway__line {
+  grid-column: 1 / -1;
+  padding: 0 0 14px;
+  text-wrap: balance;
+}
+.doorway__cta {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 44px;
+  margin-inline: calc(var(--in) * -1);
+  padding: 0 var(--in);
+  white-space: nowrap;
+  background: var(--deep);
+  color: var(--lh-paper);
+  font: 500 12px/1 var(--lh-sans);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.doorway__cta::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  margin-right: 3px;
+  border: solid currentColor;
+  border-width: 1.25px 1.25px 0 0;
+  rotate: 45deg;
+  transition: translate 0.5s var(--ease);
+} /* a fine > */
+.doorway:hover .doorway__cta::after,
+.doorway:focus-visible .doorway__cta::after {
+  translate: 4px 0;
+}
+@media (min-width: 560px) {
+  .say2 .doors {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .doorway {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  .doorway__pic {
+    aspect-ratio: 4 / 3;
+  }
+  .doorway__body {
+    min-height: 0;
+    padding-top: 18px;
+  }
+  .doorway__line {
+    padding-bottom: 20px;
+  }
+  .doorway__cta {
+    min-height: 52px;
+    letter-spacing: 0.2em;
+  }
+}
+@media (min-width: 900px) {
+  .say2 .doors {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .doorway__pic {
+    aspect-ratio: 1;
+  }
+}
+@media (min-width: 1200px) {
+  .doorway {
+    --in: 22px;
+  }
+}
+
+/* Cards: the face of the one each lot is named for, linked to them in Named for you. */
+.who-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 16px;
+}
+.who-row .label {
+  margin-top: 0;
+}
+.faces {
+  display: flex;
+  gap: 4px;
+}
+.face {
+  display: block;
+  width: var(--face, 40px);
+  border-radius: 50%;
+  transition: translate 0.5s var(--ease);
+}
+.face img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.face:hover {
+  translate: 0 -3px;
+}
+.who {
+  scroll-margin-top: calc(var(--nav-h) + 16px);
+}
+
+/* Phones: the bag sits top right, opposite the menu, so the bar is balanced. The bottom bar keeps the three shelves. */
+@media (max-width: 767px) {
+  .tabbar {
+    grid-template-columns: repeat(3, 1fr);
+    padding-bottom: 0;
+  }
+  .tabbar > a {
+    padding-bottom: calc(9px + env(safe-area-inset-bottom));
+    background: var(--tint);
+    color: var(--deep);
+  } /* each in its own colour, the same as its door on the home page */
+  .tabbar [href$="#coffee"] {
+    --tint: #dec3ae;
+    --deep: var(--lh-soil);
+  }
+  .tabbar [href$="#tea"] {
+    --tint: #d3d6c4;
+    --deep: var(--lh-hills-green);
+  }
+  .tabbar [href$="#gifts"] {
+    --tint: #efdbd3;
+    --deep: var(--lh-laali-red);
+  }
+  .tabbar [data-bag-open],
+  .tabbar [href$="#bag"] {
+    display: none;
+  }
+}
+
+/* Makers on phones and tablets: the whole picture shows, so the leaves in her hands stay in view */
+@media (max-width: 899px) {
+  .her5__pic {
+    aspect-ratio: 3 / 4;
+  }
+}
+

@@ -1,0 +1,281 @@
+/* ---------- V4 ink stamp: slab capitals and a line of script, pressed over the first heart ---------- */
+
+/* ---------- V4 round: stamp, sky, foreground, lower land ---------- */
+
+/* Sky: swirl clouds as line work only */
+.cloud {
+  aspect-ratio: 300 / 120;
+}
+.cloud .c-body {
+  fill: var(--lh-paper);
+}
+.cloud .c-line {
+  fill: none;
+  stroke: #bcaf9b;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.cloud--1 {
+  --x: 15.5%;
+  --y: 10%;
+  --w: 11vw;
+}
+.cloud--2 {
+  --x: 21%;
+  --y: 25%;
+  --w: 8.5vw;
+}
+.cloud--3 {
+  --x: 72%;
+  --y: 9%;
+  --w: 11vw;
+}
+.cloud--4 {
+  --x: 70.5%;
+  --y: 24%;
+  --w: 8.5vw;
+}
+@media (max-width: 600px) {
+  .cloud--1 {
+    --x: 66%;
+    --y: 8%;
+    --w: 27vw;
+  }
+  .cloud--2 {
+    --x: 3%;
+    --y: 8.6%;
+    --w: 19vw;
+  }
+  .cloud--3,
+  .cloud--4 {
+    display: none;
+  }
+}
+
+/* Foreground: coffee and tea leaves held very close to the eye, so only a soft, out-of-focus edge of each shows. They do not pan with the hills: the swipe moves only what is behind them. */
+.hero__fore {
+  inset: 0;
+  pointer-events: none;
+}
+.fore {
+  position: absolute;
+  height: auto;
+  scale: 1.07; /* the blur is in the picture, with 7% of room around it: Safari works a live blur out again on every frame */
+  animation: lh-rise 2s var(--ease) 0.5s both;
+}
+.fore--coffee {
+  left: -27%;
+  top: 6%;
+  width: 40%;
+  rotate: 8deg;
+}
+.fore--tea {
+  right: -27%;
+  top: 12%;
+  width: 36%;
+  rotate: -6deg;
+}
+@media (max-width: 1023px) {
+  .fore--coffee {
+    left: -40%;
+    top: 20%;
+    width: 52%;
+  }
+  .fore--tea {
+    right: -37%;
+    top: 22%;
+    width: 47%;
+  }
+}
+@media (max-width: 600px) {
+  .fore--coffee {
+    left: -58%;
+    top: 25%;
+    width: 74%;
+  }
+  .fore--tea {
+    right: -52%;
+    top: 21%;
+    width: 64%;
+  }
+}
+
+/* The land sits a little lower, so more of लाली stands clear above the peaks */
+.hero__word img:first-child {
+  -webkit-mask-image: linear-gradient(#000 76%, transparent);
+  mask-image: linear-gradient(#000 76%, transparent);
+}
+.hero {
+  --land: 56.25vw;
+} /* the height of the drawn scene */
+@media (min-width: 1024px) {
+  .hero {
+    aspect-ratio: 16 / 9.7;
+  }
+  .hero__scene {
+    inset: auto 0 0 0;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+  }
+}
+@media (min-width: 601px) and (max-width: 1023px) {
+  .hero {
+    --land: calc(
+      (clamp(560px, 82svh, 900px) - var(--nav-h) - 40px - 28vw) / 0.68
+    );
+  }
+  .hero__scene {
+    height: var(--land);
+  }
+}
+@media (max-width: 600px) {
+  .hero {
+    --land: calc(
+      (clamp(520px, 100svh - 62px, 880px) - var(--nav-h) - 40px - 40vw) / 0.68
+    );
+  }
+  .hero__scene {
+    height: var(--land);
+  }
+}
+
+/* ---------- V4 round: lintel band, spacing, small type, collage ---------- */
+/* A carved-lintel run of tea shoots and coffee cherries takes the place of the mark pattern */
+/* Both bands hold a whole number of carvings at every width (--n of them, each twice as wide as it is tall), so no curl is cut at the page edge. Kept fine, like the home frame: 40 to 55px tall */
+:root {
+  --n: 5;
+}
+@media (min-width: 480px) {
+  :root {
+    --n: 7;
+  }
+}
+@media (min-width: 768px) {
+  :root {
+    --n: 10;
+  }
+}
+@media (min-width: 1100px) {
+  :root {
+    --n: 14;
+  }
+}
+@media (min-width: 1500px) {
+  :root {
+    --n: 18;
+  }
+}
+@media (min-width: 2000px) {
+  :root {
+    --n: 24;
+  }
+}
+.foot__lining,
+.gifts__wrap {
+  height: auto;
+  aspect-ratio: calc(var(--n) * 2) / 1;
+  background: url(/assets/img/lintel_red.svg?v=13) 0 0 / calc(100% / var(--n))
+    100% repeat-x;
+}
+.foot__lining {
+  opacity: 0.5;
+  margin-block: 16px;
+}
+.gifts__wrap {
+  background-image: url(/assets/img/lintel_paper.svg?v=13);
+  opacity: 0.65;
+  animation: none;
+}
+@media (min-width: 768px) {
+  .foot__lining {
+    margin-block: 28px;
+  }
+}
+/* Home: the band sits flush under the story picture, and on wide screens the story card stands on the band's lower line with the band running behind it */
+.teaser .foot__lining {
+  margin-block: 0;
+}
+.teaser__panel {
+  padding-bottom: 0;
+} /* the footer below brings its own space above "Write to us" */
+/* The card is a sheet of lokta the photograph shows through a little. It stands on the lintel band, so the carving runs the whole width uncut. --band is the band's height */
+@media (min-width: 1024px) {
+  .teaser {
+    margin-bottom: 0;
+    --band: calc(50vw / var(--n));
+  }
+  .teaser__panel {
+    bottom: var(--band);
+    padding-bottom: 48px;
+    background: none;
+    isolation: isolate;
+  }
+  .teaser__panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--lh-paper) url(/assets/img/lokta.webp?v=13) 0 0 / 640px;
+    opacity: 0.9;
+  }
+}
+
+/* Section rhythm: one step tighter, and neighbours on the same ground share one gap */
+:root {
+  --section: 104px;
+}
+@media (min-width: 768px) {
+  :root {
+    --section: 144px;
+  }
+}
+@media (min-width: 1280px) {
+  :root {
+    --section: 168px;
+  }
+}
+.cast2 + .who3 {
+  padding-top: 0;
+}
+.item .item__type.label {
+  font-size: 12px;
+}
+
+/* One card, four people who never stop */
+.aud__pic--four {
+  display: grid;
+  grid-template: 1fr 1fr / 1fr 1fr;
+  gap: 2px;
+  background: var(--lh-paper);
+}
+.aud__pic--four img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+}
+.aud__pic--four img:nth-child(1) {
+  object-position: 20% 40%;
+}
+.aud__pic--four img:nth-child(2) {
+  object-position: 50% 42%;
+}
+.aud__pic--four img:nth-child(3) {
+  object-position: 50% 22%;
+}
+.aud__pic--four img:nth-child(4) {
+  object-position: 50% 40%;
+}
+
+/* The leaves fade out toward the middle, so there is no hard leaf edge over the scene */
+.fore--coffee {
+  -webkit-mask-image: linear-gradient(to right, #000 80%, transparent 99%);
+  mask-image: linear-gradient(to right, #000 80%, transparent 99%);
+}
+.fore--tea {
+  -webkit-mask-image: linear-gradient(to left, #000 82%, transparent 99%);
+  mask-image: linear-gradient(to left, #000 82%, transparent 99%);
+}
+

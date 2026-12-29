@@ -1,0 +1,168 @@
+/* Product cards: the name sits in a header of the lot's own colour, a shade deeper, clear of the picture. It reads on the photo cards and stays put when the pack photo fades in. */
+.item__stage {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.item__stage .item__name {
+  position: relative;
+  inset: auto;
+  z-index: 3;
+  padding: 14px 18px 12px;
+  background: var(--ground);
+  background: color-mix(in srgb, var(--ground), var(--lh-ink) 10%);
+  color: var(--lh-ink);
+}
+.item__stage > img {
+  grid-area: 2 / 1;
+  min-height: 0;
+  padding-top: 24px;
+}
+.item__stage--photo > img {
+  padding: 0;
+}
+.item__stage > .item__pack {
+  display: none;
+  position: relative;
+  inset: auto;
+  padding: 0;
+} /* touch screens keep the figure: there is no hover to bring the pack in */
+@media (hover: hover) {
+  .item__stage > .item__pack {
+    display: block;
+  }
+}
+@media (max-width: 559px) {
+  .item__stage .item__name {
+    padding: 10px 12px 9px;
+  }
+  .item__stage:not(.item__stage--photo) > img:not(.item__pack) {
+    padding-top: 16px;
+  }
+}
+
+/* Product cards, tidier. One header height: a long name shrinks to stay on a line. The kind wraps beside the face, not under it. Notes break between notes, never at a dot. On a pointer, a soft mat comes up behind the card so each one reads on its own. */
+.goods {
+  --name: clamp(24px, 2.3vw, 36px);
+}
+.goods .item__stage {
+  container-type: inline-size;
+}
+.goods .item__name {
+  display: flex;
+  align-items: center;
+  min-height: calc(var(--name) * 1.05 + 26px);
+  font-size: var(--name);
+}
+.goods .item__name--long {
+  font-size: clamp(14px, calc((100cqi - 78px) / 8), var(--name));
+}
+@media (max-width: 559px) {
+  .goods .item__name {
+    min-height: calc(var(--name) * 1.05 + 19px);
+  }
+}
+.item .who-row {
+  flex-wrap: nowrap;
+}
+.item .who-row .label {
+  min-width: 0;
+  text-wrap: balance;
+}
+.item .notes {
+  overflow: hidden;
+}
+.item .notes span {
+  display: block;
+  margin: 0 0 4px;
+}
+.item .notes ul {
+  display: flex;
+  flex-wrap: wrap;
+  margin-left: -1.2em;
+}
+.item .notes li {
+  position: relative;
+  padding-left: 1.2em;
+  white-space: nowrap;
+}
+.item .notes li::before {
+  content: "\00B7";
+  position: absolute;
+  left: 0;
+  width: 1.2em;
+  text-align: center;
+}
+@media (hover: hover) {
+  .item {
+    position: relative;
+    isolation: isolate;
+  }
+  .item::before {
+    content: "";
+    position: absolute;
+    inset: -12px -12px -16px;
+    z-index: -1;
+    background: rgba(255, 255, 255, 0.62);
+    box-shadow: 0 0 0 1px rgba(43, 37, 35, 0.06);
+    opacity: 0;
+    transition: opacity 0.5s var(--ease);
+    pointer-events: none;
+  }
+  .item:hover::before,
+  .item:focus-within::before {
+    opacity: 1;
+  }
+}
+@media (max-width: 359px) {
+  .item__buy .btn {
+    white-space: nowrap;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+  }
+} /* "Add to bag" stays on one line on the narrowest phones */
+
+/* The hero wordmark is clean Laali red with a little shine (the paper grain was taken out on 2026-12-23): a satin light from the upper left, and one slow gleam that crosses the letters, then rests. Both are cut to the wordmark's own shape. The fade at its foot sits on the box, so the light fades with it. */
+.hero__word {
+  isolation: isolate;
+  -webkit-mask-image: linear-gradient(#000 76%, transparent);
+  mask-image: linear-gradient(#000 76%, transparent);
+}
+.hero__word img:first-child {
+  display: block;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.hero__word i {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.5),
+    transparent 58%
+  );
+  -webkit-mask: url(/assets/logo/wordmark_red.svg) 0 0 / 100% auto no-repeat;
+  mask: url(/assets/logo/wordmark_red.svg) 0 0 / 100% auto no-repeat;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+.hero__word i::after {
+  content: "";
+  position: absolute;
+  inset: 0 -30%;
+  background: linear-gradient(
+    108deg,
+    transparent 44%,
+    rgba(255, 255, 255, 0.62) 50%,
+    transparent 56%
+  );
+  transform: translateX(-85%);
+  animation: lh-gleam 10s ease-in-out 2.5s infinite;
+}
+@keyframes lh-gleam {
+  32%,
+  100% {
+    transform: translateX(85%);
+  }
+}
+

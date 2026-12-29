@@ -1,0 +1,357 @@
+/* =====================================================================
+   V2: quieter. More air, slower motion, one thought per screen.
+   Same tokens and brand rules as v1; this layer only changes space, scale and pace.
+   ===================================================================== */
+:root {
+  --gutter: 20px;
+  --section: 120px;
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+@media (min-width: 768px) {
+  :root {
+    --gutter: 48px;
+    --section: 184px;
+  }
+}
+@media (min-width: 1280px) {
+  :root {
+    --gutter: 72px;
+    --section: 216px;
+  }
+}
+body {
+  line-height: 1.75;
+  animation: lh-arrive 1.4s var(--ease) both;
+}
+.wrap {
+  max-width: calc(1200px + 2 * var(--gutter));
+}
+
+/* Type: a little larger, a little looser, never louder */
+.display {
+  font-size: clamp(44px, 6vw, 88px);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+}
+.h1 {
+  font-size: clamp(32px, 3.6vw, 52px);
+  line-height: 1.14;
+}
+.lead {
+  font-size: clamp(18px, 1.4vw, 21px);
+  line-height: 1.7;
+  max-width: 32em;
+}
+.label {
+  font-size: 12px;
+  letter-spacing: 0.28em;
+}
+.label + .display,
+.label + .h1 {
+  margin-top: 24px;
+}
+.display + .lead,
+.h1 + .lead {
+  margin-top: 28px;
+}
+
+/* Buttons and motion slow down */
+.btn {
+  min-height: 52px;
+  padding: 0 32px;
+  font-size: 12px;
+  letter-spacing: 0.26em;
+  transition-duration: 0.5s;
+}
+.btn--sm {
+  min-height: 44px;
+  padding: 0 20px;
+  font-size: 12px;
+}
+.js .reveal {
+  translate: 0 16px;
+  transition-duration: 1.5s;
+  transition-delay: calc(var(--i, 0) * 140ms);
+}
+.card__stage img {
+  transition-duration: 1.2s;
+}
+.hero__seal img {
+  animation: lh-breath 9s ease-in-out 2.4s infinite;
+}
+.gifts__wrap {
+  animation: none;
+}
+
+/* The header steps aside while you read down, and returns when you scroll up */
+.nav {
+  transition: background-color 0.35s, border-color 0.35s,
+    translate 0.7s var(--ease);
+}
+.nav.is-away {
+  translate: 0 -100%;
+}
+@media (min-width: 1024px) {
+  .nav__links {
+    font-size: 12px;
+    letter-spacing: 0.2em;
+  }
+}
+
+/* Centred, symmetrical openings */
+.intro,
+.shop__head,
+.cast__head,
+.page-head,
+.ritual__in,
+.closing .wrap {
+  text-align: center;
+}
+.intro .label,
+.shop__head .label,
+.cast__head .label,
+.page-head .label,
+.ritual__in .label,
+.closing .label {
+  justify-content: center;
+}
+.cast__head .lead,
+.page-head .lead {
+  margin-inline: auto;
+}
+.intro {
+  grid-template-columns: 1fr;
+  justify-items: center;
+  gap: 32px;
+  padding-block: 112px;
+}
+.intro .ctas {
+  grid-column: auto;
+  grid-row: auto;
+  justify-content: center;
+  margin-top: 16px;
+}
+.intro .lead {
+  max-width: 26em;
+}
+.closing .ctas {
+  justify-content: center;
+}
+.page-head:has(+ .legal) {
+  text-align: left;
+} /* policies read from the left */
+.page-head:has(+ .legal) .label {
+  justify-content: flex-start;
+}
+.page-head:has(+ .legal) .lead {
+  margin-inline: 0;
+}
+
+/* The names drift past on paper, slowly, between two hairlines */
+.ticker {
+  background: none;
+  color: var(--lh-ink);
+  border-block: 1px solid var(--rule);
+  padding: 22px 0;
+}
+.ticker__track {
+  animation-duration: 150s;
+}
+.ticker__track > * {
+  margin-right: 40px;
+}
+
+/* Shop: fewer lines, more room around each person */
+.shop__head {
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+}
+.filters {
+  gap: 36px;
+}
+.filters button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.5s, color 0.5s;
+}
+.filters button[aria-pressed="true"] {
+  background: none;
+  color: var(--lh-ink);
+  border-bottom-color: var(--lh-laali-red);
+}
+.grid {
+  gap: 72px 20px;
+  margin-top: 72px;
+}
+@media (min-width: 768px) {
+  .grid {
+    gap: 104px 40px;
+    margin-top: 96px;
+  }
+}
+.card {
+  text-align: center;
+}
+.card .label {
+  justify-content: center;
+  margin-top: 28px;
+}
+.card .title {
+  margin: 10px 0 6px;
+}
+.card .buy {
+  justify-content: center;
+  gap: 12px 24px;
+  padding-top: 4px;
+  border-top: 0;
+}
+
+/* The two lines: pictures sit inside the colour, with air around them */
+.line {
+  padding: 24px var(--gutter) 0;
+}
+.line__text {
+  justify-items: center;
+  text-align: center;
+  padding: 48px 0 88px;
+}
+.line__text .label {
+  justify-content: center;
+}
+@media (min-width: 900px) {
+  .line {
+    padding: 88px clamp(40px, 7vw, 112px) 0;
+  }
+  .line__text {
+    padding: 64px 0 120px;
+  }
+}
+
+.explorer {
+  margin-top: 72px;
+}
+.spots {
+  margin-top: 72px;
+}
+.foot__sign {
+  padding-block: 112px 56px;
+}
+
+/* A pause: one line, a bloom, and two rings that breathe like the seal */
+.pause {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 36px;
+  padding: var(--section) var(--gutter);
+  text-align: center;
+  overflow: hidden;
+}
+.pause > * {
+  position: relative;
+}
+.pause img {
+  width: 28px;
+  height: 28px;
+}
+.pause p {
+  font: 400 clamp(26px, 3.1vw, 46px) / 1.3 var(--lh-serif);
+  max-width: 17em;
+  text-wrap: balance;
+}
+.pause::before,
+.pause::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(78vw, 600px);
+  aspect-ratio: 1;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  translate: -50% -50%;
+  animation: lh-ring 14s ease-in-out infinite;
+}
+.pause::after {
+  animation-delay: -7s;
+}
+
+/* The ritual: a full-width morning, then three unhurried steps */
+.ritual__img {
+  aspect-ratio: 4 / 3;
+}
+.ritual__img img {
+  object-position: 72% 62%;
+}
+.ritual__in {
+  padding-block: 96px var(--section);
+}
+.ritual__steps {
+  counter-reset: r;
+  display: grid;
+  gap: 48px;
+  margin-top: 72px;
+}
+.ritual__steps li {
+  counter-increment: r;
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  align-content: start;
+}
+.ritual__steps li::before {
+  content: counter(r, decimal-leading-zero);
+  font: 500 12px/1 var(--lh-sans);
+  letter-spacing: 0.28em;
+  color: var(--lh-muted);
+}
+.ritual__steps h3 {
+  font: 400 clamp(24px, 2.2vw, 32px) / 1.2 var(--lh-serif);
+}
+.ritual__steps p {
+  color: var(--lh-muted);
+  max-width: 20em;
+}
+@media (min-width: 768px) {
+  .ritual__img {
+    aspect-ratio: 21 / 9;
+  }
+}
+@media (min-width: 900px) {
+  .ritual__steps {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+  }
+  .ritual__steps li {
+    padding: 8px 40px;
+  }
+  .ritual__steps li + li {
+    border-left: 1px solid var(--rule);
+  }
+}
+
+@keyframes lh-arrive {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes lh-breath {
+  50% {
+    scale: 1.035;
+  }
+}
+@keyframes lh-ring {
+  0%,
+  100% {
+    scale: 0.8;
+    opacity: 0;
+  }
+  50% {
+    scale: 1.06;
+    opacity: 1;
+  }
+}
+
