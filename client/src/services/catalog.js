@@ -5,7 +5,7 @@ import {
   DELIVERY,
   CURRENCY,
   CONTACT_EMAIL,
-} from "../../../shared/catalog.js";
+} from "../../../server/src/catalog.js";
 
 export { PRODUCTS, FOR_SALE, DELIVERY, CURRENCY, CONTACT_EMAIL };
 
@@ -34,6 +34,7 @@ export const mediaSrc = (p, lazy = true) =>
         width: 1600,
         height: 900,
         loading: lazy ? "lazy" : undefined,
+        decoding: "async",
       }
     : {
         src: light(p.img),
@@ -41,6 +42,7 @@ export const mediaSrc = (p, lazy = true) =>
         width: p.w,
         height: 1000,
         loading: lazy ? "lazy" : undefined,
+        decoding: "async",
       };
 
 export const packOf = (p) =>

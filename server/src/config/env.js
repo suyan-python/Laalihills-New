@@ -7,7 +7,7 @@ const SERVER_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "
 const REPO_ROOT = path.resolve(SERVER_ROOT, "..");
 
 export function loadEnvFile() {
-  dotenv.config({ path: path.join(REPO_ROOT, ".env") });
+  dotenv.config({ path: path.join(SERVER_ROOT, ".env") });
 }
 
 // Why the shop must not start with these settings, or null. A typo like PAYMENTS=Live would otherwise run test payments and still mark orders paid.

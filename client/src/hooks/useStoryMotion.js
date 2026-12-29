@@ -19,7 +19,7 @@ export default function useStoryMotion() {
       if (en.isIntersecting)
         document.querySelectorAll(".her3__pic").forEach((p) =>
           p.classList.toggle("is-on", p === en.target.previousElementSibling));
-    }), { rootMargin: "-50% 0px -50% 0px" });
+    }), { rootMargin: "-45% 0px -45% 0px" });
     document.querySelectorAll(".her3__say").forEach((el) => said.observe(el));
 
     return () => {

@@ -24,7 +24,7 @@ export default function Header({ home, page, menuOpen, setMenuOpen }) {
 
   return (
     <>
-      <header className="nav" data-open={menuOpen ? "true" : "false"}>
+      <header className="nav" data-menu={menuOpen ? "true" : "false"}>
         <button
           className="nav__menu"
           type="button"
@@ -92,7 +92,7 @@ export default function Header({ home, page, menuOpen, setMenuOpen }) {
           Gifts
         </Link>
         {home ? (
-          <button type="button" onClick={() => openBag()}>
+          <button type="button" data-bag-open="" onClick={() => openBag()}>
             <Icon name="bag" />
             Bag
             <span className="bag-count">{count}</span>

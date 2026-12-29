@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { orderMails, createMailer } from "../src/services/emailService.js";
 import { priceOrder } from "../src/services/pricing.js";
 import { memoryOrderStore } from "../src/repositories/orderStore.js";
-import { DELIVERY, PRODUCTS } from "../../../shared/catalog.js";
+import { DELIVERY, PRODUCTS } from "../src/catalog.js";
 
 const jhakriPrice = PRODUCTS.find((p) => p.id === "jhakri").price;
 

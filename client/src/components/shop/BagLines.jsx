@@ -13,7 +13,7 @@ export default function BagLines() {
             <img src={p.spot || p.photo} alt="" width="72" height="72" className={p.spot ? "is-spot" : undefined} />
             <div>
               <p className="line-item__name">{p.name}</p>
-              <p className="note">{p.kind} · {p.size}</p>
+              <p className="note">{`${p.kind} · ${p.size}`}</p>
               <div className="qty">
                 <button type="button" onClick={() => setQty(id, q - 1)} aria-label={`One less ${p.name}`}>−</button>
                 <output aria-label="Quantity">{q}</output>

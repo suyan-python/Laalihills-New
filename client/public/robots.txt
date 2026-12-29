@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /pay/
+
+Sitemap: https://laalihills.com/sitemap.xml

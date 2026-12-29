@@ -1,11 +1,13 @@
 /* ---------- Motion ---------- */
-.js .reveal {
+/* The prerendered HTML is visible as it arrives. Once the app has marked what is
+   already on screen, html.lh-anim turns on the scroll-in motion below the fold. */
+.js.lh-anim .reveal {
   opacity: 0;
   translate: 0 28px;
   transition: opacity 0.9s var(--ease), translate 0.9s var(--ease);
   transition-delay: calc(var(--i, 0) * 80ms);
 }
-.js .reveal.is-in {
+.js.lh-anim .reveal.is-in {
   opacity: 1;
   translate: none;
 }
@@ -93,11 +95,11 @@
     animation: none !important;
     transition: none !important;
   }
-  .js .reveal {
+  .js.lh-anim .reveal {
     opacity: 1;
     translate: none;
   }
-  .js .foot__sign img {
+  .js.lh-anim .foot__sign img {
     translate: none;
   }
   .par img {

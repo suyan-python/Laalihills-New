@@ -4,7 +4,7 @@ import { hmac, esewaMessage, amountOf, priceOrder, cleanCustomer } from "../src/
 import { dueForRecheck, RECHECK_FOR, RECHECK_EVERY } from "../src/services/orderService.js";
 import { configProblem, loadConfig } from "../src/config/env.js";
 import { ORDER_ID } from "../src/repositories/orderStore.js";
-import { FOR_SALE, DELIVERY, PRODUCTS } from "../../../shared/catalog.js";
+import { FOR_SALE, DELIVERY, PRODUCTS } from "../src/catalog.js";
 
 const price = Object.fromEntries(PRODUCTS.map((p) => [p.id, p.price]));
 

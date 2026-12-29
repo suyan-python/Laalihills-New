@@ -1,84 +1,115 @@
-# Laali Hills website
+# Laali Hills shop
 
-The React/Vite shop site plus its Node payment server (Node 22 or newer).
+A MERN shop for Laali Hills: React + Vite storefront, Express API, and MongoDB (Mongoose) orders, in two npm workspaces (Node 22 or newer).
 
 ## Run it
 
 ```
+cp server/.env.example server/.env   # then fill in what you have; test payments work without keys
 npm install
-npm run dev               # React app at http://localhost:5174
-npm run build              # production files in dist/
-node --env-file-if-exists=.env server.js
-node --test                # payment-server checks
+npm run dev               # Express on 8787 + Vite on 5174: open http://localhost:5174
+npm run build             # production files in client/dist (Vite build + react-snap prerender)
+npm run start             # Express serves the built site on http://localhost:8787
+npm test                  # server checks (node --test)
 ```
 
-The Node server serves the built site at http://localhost:8787. Checkout is a visual preview only; the page does not call the payment API or send customers to a payment provider. Connect and test the payment flow before enabling it for orders.
+`npm run build` runs Vite and then `client/scripts/prerender.mjs`, which uses react-snap with a local Chrome or Edge to write a real HTML page for each clean route into `client/dist/<route>/index.html`. Express serves that page for the route and falls back to `client/dist/index.html` if prerendering was skipped. The build machine needs Chrome or Edge; set `PUPPETEER_EXECUTABLE_PATH` if it lives somewhere else, or set `SKIP_PRERENDER=1` to build the plain SPA. `npm run build:spa -w client` skips the snap step. The snap script also writes `.br` and `.gz` copies of every text file and adds a `modulepreload` line for the route's own page chunk, so Express can send pre-compressed files with `Content-Encoding` and `Vary: Accept-Encoding` without compression work at request time.
+
+`npm run dev` runs both packages together. In development, `PUBLIC_URL=http://localhost:5174` sends eSewa and Khalti return URLs through Vite's `/pay` proxy to Express, which redirects back to the Vite site. In production, Express serves the built client and the API on the same origin, so set `PUBLIC_URL` to the real https address. For a local production try (`npm run build` then `npm run start`), set `PUBLIC_URL=http://localhost:8787` in `server/.env`; the value in `server/.env.example` is for `npm run dev`.
+
+Checkout calls `POST /api/checkout` and sends the shopper to the selected gateway. `PAYMENTS=test` uses eSewa UAT and the Khalti sandbox; no real money moves.
 
 ## How paying works
 
-The current React checkout is a preview and does not call these endpoints. The server integration below remains in place for future gateway work; keep `PAYMENTS=test` until that integration has been completed and verified.
-
-1. The bag lives in the shopper's browser. At checkout the server prices it from `products.js` (it ignores any price the browser sends), saves the order to `orders/<id>.json` as `pending`, and hands over to eSewa (a signed form) or Khalti (a payment link).
+1. The bag lives in the shopper's browser (`localStorage`, key `lh-bag`). At checkout the browser sends only item keys, quantities, delivery area, chosen payment method and delivery details. The server prices everything from `server/src/catalog.js` (the same file the storefront renders from), saves the order to MongoDB as `pending`, and hands over to eSewa (a signed form) or Khalti (a payment link).
 2. When the shopper comes back, the server asks eSewa (status check) or Khalti (lookup) directly. Only a confirmed, matching amount marks the order `paid`. Other states: `checking` (the provider has not confirmed yet: check the merchant dashboard before shipping; an eSewa reply that does not verify also shows this and leaves the order open), `cancelled`, `failed`.
-3. Some people pay and close the tab before they come back. Every 5 minutes the server asks the provider again about open orders (`pending` for 2 hours after checkout, `checking` for 24 hours) and marks the ones that were paid. This only runs while the server is running: after a long stop, check the merchant dashboard against `orders/`.
-4. When an order is marked `paid`, the server emails the buyer a confirmation and the shop the packing details. If the email service is down it tries again every 5 minutes for a day. The order file says `"mailed": true` once both have gone out.
-5. Ship only orders whose file says `"status": "paid"` **and** `"test": false`. A test payment is also marked `paid`, but no money moved.
+3. Some people pay and close the tab before they come back. Every 5 minutes the server asks the provider again about open orders (`pending` for 2 hours after checkout, `checking` for 24 hours) and marks the ones that were paid. This only runs while the server is running: after a long stop, check the merchant dashboard against the `orders` collection.
+4. When an order is marked `paid`, the server emails the buyer a confirmation and the shop the packing details. If the email service is down it tries again every 5 minutes for a day. The order document says `"mailed": true` once both have gone out.
+5. Ship only orders whose document says `"status": "paid"` **and** `"test": false`. A test payment is also marked `paid`, but no money moved.
 
 The server refuses to start if `PAYMENTS` is anything other than `test` or `live`, or if it is `live` without an https `PUBLIC_URL` and at least one payment key. If `PAYMENTS` is not set at all it runs test payments and says so when it starts.
 
+### Orders and MongoDB
+
+Orders live in the `orders` collection, shaped by `server/src/models/Order.js`. `MONGODB_URI` defaults to `mongodb://127.0.0.1:27017/laalihills`.
+
+- In local `PAYMENTS=test`, if MongoDB is not reachable the server logs a loud warning and falls back to an in-memory order store so the shop can still be tried. Those orders last only until the server stops.
+- `ORDER_STORE=mongo` makes MongoDB mandatory; `ORDER_STORE=memory` forces the temporary store.
+- In `NODE_ENV=production` or `PAYMENTS=live`, MongoDB is always required: the server will not start without it, so paid orders are never lost.
+- Old `server/orders/*.json` files can be copied into MongoDB with `npm run migrate:orders -w server` (add `-- --dry-run` to preview). The old files are left in place.
+
 ## Test payments (PAYMENTS=test)
 
-- eSewa UAT: eSewa ID 9711111111, password Nepal@123, token 123456.
+- eSewa UAT: eSewa ID 9711111111, password Nepal@123, token 123456. The test mode defaults to eSewa's published UAT product code `EPAYTEST` and secret, so eSewa works without keys in `server/.env`.
 - Khalti sandbox: set `KHALTI_SECRET_KEY` from test-admin.khalti.com. Test Khalti IDs 9800000000 to 9800000005, MPIN 1111, OTP 987654.
 
 ## Before going live
 
-- Real prices and pack sizes in `products.js`, and the two delivery prices there (`DELIVERY`: they are placeholders until the shop confirms them).
+- Real prices and pack sizes in `server/src/catalog.js`, and the two delivery prices there (`DELIVERY`: they are placeholders until the shop confirms them). Both the storefront and the server read this file, so they cannot disagree.
+- MongoDB: point `MONGODB_URI` at your database and make sure it is backed up. It holds customers' names and addresses.
 - Order emails: make a Resend key, verify the shop's domain with Resend, then set `RESEND_API_KEY`, `MAIL_FROM` and `ORDERS_TO`. Place one test order and check that both emails arrive.
 - `PAYMENTS=live`, the eSewa product code and secret, the live Khalti key, and `PUBLIC_URL` set to the real https address.
-- Host it somewhere with a lasting disk for `orders/` (or move orders to a database), and back that folder up: it holds customers' names and addresses.
-- Replace the sample contact `hello@laalihills.com` in `src/pages/`, `src/components/SiteChrome.jsx` and `app.js` (search for `hello@`).
-- Link previews (WhatsApp, Facebook) read the `og:` lines at the top of `index.html` and `our-story.html`. They name `https://laalihills.com`; if the shop goes live on another address, change it there, or the preview shows no picture.
-- At the host: send http to https, and limit how often one visitor can call `/api/checkout` (about 10 a minute). Each call writes an order file, and the server does not count visitors itself.
-- The static copy for Netlify (`laali-hills-v5.zip`) shows the site but cannot take orders: checkout is not connected yet. Its `_headers` file keeps the copy out of search engines; delete that one line if it ever becomes the public site.
+- Replace the sample contact `hello@laalihills.com`: it lives in `server/src/catalog.js` (`CONTACT_EMAIL`) and in `client/src/` (search for `hello@`).
+- Search and link previews: `client/index.html` holds the default title, description, canonical, `og:` and Twitter lines, and the Organization/WebSite JSON-LD. `usePageMeta` updates the title, description, canonical, `og:` and Twitter text per route, and react-snap writes those values into each route's HTML. `client/public/robots.txt` and `client/public/sitemap.xml` name `https://laalihills.com`; change all of these if the shop goes live on another address, or previews show no picture and search engines are pointed at the wrong host.
+- At the host: send http to https. `POST /api/checkout` is rate-limited to 60 tries per 15 minutes per address in Express; adjust `server/src/routes/api.js` if needed.
+- Social links: the four footer icons (Instagram, Facebook, TikTok, X) point to each platform's home page. Replace them with the real Laali Hills profile addresses in `client/src/components/layout/Footer.jsx` (search for `foot__social`), or remove the icons, before launch.
+- The four policy pages are drafts. Search them for `CONFIRM` and settle each point (delivery times, return window, refund timing, company details, VAT) before launch.
 - International cards are not connected yet: eSewa and Khalti are Nepal wallets.
 
-## Pages
-- `src/pages/` contains the shop, brand story, contact/help and four policy pages. `src/App.jsx` selects a page for its existing `.html` URL.
-- `src/components/SiteChrome.jsx` contains the shared icon sprite, header, tab bar and footer. `site.js` runs on every page (menu, header, bag count, scroll motion); `app.js` runs on the home page only.
-- `npm run dev` starts Vite for development. `npm run build` copies the images and legacy page scripts into `dist/`; the Node server serves that output and keeps its API routes available.
-- The shared header and footer live in `src/components/SiteChrome.jsx`.
-- The four policy pages are drafts. Search them for `CONFIRM` and settle each point (delivery times, return window, refund timing, company details, VAT) before launch.
-- Photos named `story_*.webp` were generated with Magnific to set the picture style. Replace them with real photographs when you have them.
+## Structure
 
-## This is v2
-A quieter version of `../website`: more space, slower motion, centred openings, pause lines and a ritual section. The changes sit in one block at the end of `styles.css` (search for `V2`). To run it beside v1: `node server.js 8788`.
-- Social links: the four footer icons (Instagram, Facebook, TikTok, X) point to each platform's home page. Replace them with the real Laali Hills profile addresses in `src/components/SiteChrome.jsx` (search for `foot__social`), or remove the icons, before launch.
+- `client/` — React storefront (Vite). `client/src/pages/` holds the home, brand story, help and four policy pages. `client/src/App.jsx` wires clean routes and legacy redirects; `client/src/components/layout/` holds the icon sprite, header, tab bar, footer, layout shell and legacy `.html` redirect. `client/src/components/home/`, `shop/`, `story/` and `ui/` hold the sections and shop pieces. `client/src/context/` holds the bag and shop UI state, `client/src/hooks/` the page behaviours (reveal, header, scroll spy, story motion, hero pan, holiday wish, checkout result), `client/src/services/` the catalog helpers, storage and checkout API calls. `client/src/styles/` keeps the original cascade split into numbered files imported in order by `index.css`.
+- `server/` — Express API. `server/src/app.js` builds the app from injected config and order store; `server/src/index.js` is the entry point. Config, Mongoose model, order repository, pricing, payment providers, order finishing/re-check, email and routes live under `server/src/`. `server/test/` holds the `node --test` checks.
+- `server/src/catalog.js` — the single product, price, delivery and contact list used by both the storefront and the server.
+- `client/scripts/prerender.mjs` — runs react-snap over the clean routes after the Vite build. `client/public/robots.txt` and `client/public/sitemap.xml` are copied into `client/dist/` by Vite.
+- Assets live in `client/public/assets/` and are served at `/assets/`. Photos named `story_*.webp` were generated with Magnific to set the picture style; replace them with real photographs when you have them.
 
-## This is v3
-Built on v2. To run it beside the others: `node server.js 8789`.
-- Home is ordered for buying: four doors (coffee, tea, gifts, for her), the range with a mood line on each card, a gift finder ("Who is it for?"). On phones a shop bar stays at the bottom of the screen.
-- New sections: "For her" (lavender) on the home page and "The women of the hills" on Our story.
-- The two gift boxes are filled by the buyer (`choose: true` in `products.js`). Their bag key and order line carry the choice (`gift-hero:kala`, "Gift set, hero edition, with Kala"). The set's `price` covers the box and the tin; the shop price of what goes inside is added to it.
-- The coffee and tea gift boxes (`set: true` in `products.js`) are sold beside their picture at the top of each shelf. Their price is the sum of what is inside, with the box free (confirmed 2026-12-25). Change it by hand if a coffee or tea price changes.
-- The holiday note (`#wish`) comes up each time someone lands on the home page, until they press one of its buttons. To see it again after closing it, refresh the page, or open the site with `?holiday` at the end of the address. The holiday bar (`#bar`) sits above the menu. Both stop by themselves after 15 January 2027. For the next season change `LAST_DAY` in `index.html`, the words in `src/pages/HomePage.jsx`, and give the two saved names (`lh-wish-2026` in `app.js`, `lh-bar-2026` in `app.js` and `index.html`) a new year, so people who closed them see the new ones.
-- The v3 styles sit in the last block of `styles.css` (search for `V3`). Mood lines live in `products.js`; gift finder lines live in `app.js` (`FOR`).
-- Large photos have a light copy beside them (`name_s.webp`, 1000 px wide, 1500 px for the full-width ones) that phones and small cards load through `srcset`. When you replace a photo, make its light copy again and raise the `?v=` number on both: `ffmpeg -i name.webp -vf scale=1000:-2 -c:v libwebp -quality 80 name_s.webp`. The seven figures in `assets/cast` have the same, 900 px tall; add `format=rgba,lutrgb=a='if(lt(val,8),0,val)'` after the scale, or a faint box shows around them.
-- 4K photo masters are in `../photo-masters-4k`. The site uses smaller copies in `assets/img`. The newest set, with the site names, is `set-12-real-moments` (its `alt_*` files are spares).
-- The hero ends as a terrace: `assets/img/hero_ground.webp` carries the field on below `landscape.webp`. It is drawn by `../photo-masters-4k/hero-ground.js`; run that again if the landscape picture changes. In `styles.css`, `--land` is the height of the drawn scene and `--edge` the height of the new ground.
-- Crops from the 4K masters in `../photo-masters-4k`: `slow_beds` from `set-2/pause-slow.png`. The soft leaves at the two sides of the home and story endings are the hero's own (`fore_coffee`, `fore_tea`).
-- The seven in the hero, the footer and the "Named for you" strip are `assets/cast/stand_*.webp`: the cast drawings on one height, without shadows. They come from `../photo-masters-4k/hero-people.js` (runs in the browser on the home page). Kala's nanglo is drawn flatter there and her stool reaches the ground, because the hills are seen from the side. The round faces in `assets/spot` are cut to one measure by `../photo-masters-4k/faces.js`.
-- Every page ends in the same hills at dusk: `assets/img/hills_dusk.webp` and the seven in evening light (`assets/cast/dusk_*.webp`), drawn from the hero's pictures by `../photo-masters-4k/footer-dusk.js`. Run it again if the hero pictures change. Each person's place is the `--x`, `--y`, `--w` on their line in `src/components/SiteChrome.jsx`.
-- Nothing is moved by script while the page scrolls: Safari scrolls on its own and scripts lag a moment behind, which shows as shaking. The phone hero glides with one browser animation (`app.js`), live blurs are drawn into the pictures, and whatever is off screen stands still (`.is-away`). Please keep it that way.
+### Pages and links
+
+Clean URLs: `/`, `/our-story`, `/help`, `/shipping`, `/returns`, `/privacy`, `/terms`. Old `.html` links (`/index.html`, `/our-story.html`, …) redirect to the clean URL with `301` on the server, keeping `?pay=…`; the client redirect also keeps `#…` fragments for in-app navigation.
+
+### Motion and the holiday note
+
+- Nothing is moved by script while the page scrolls: Safari scrolls on its own and scripts lag a moment behind, which shows as shaking. The phone hero glides with one browser animation (`client/src/hooks/useHeroPan.js`), live blurs are drawn into the pictures, and whatever is off screen stands still (`.is-away`). Please keep it that way.
+- Smooth scrolling is the browser's own `scroll-behavior: smooth` on `html.is-ready`: same-page links to a section glide there, a link from another page lands at once, and reduced-motion visitors get instant jumps. The class is removed from prerendered HTML before the app boots so hash landings do not slide down from the top.
+- The holiday note (`#wish`) comes up each time someone lands on the home page, until they press one of its buttons. To see it again after closing it, refresh the page, or open the site with `?holiday` at the end of the address. The holiday bar (`#bar`) sits above the menu. Both stop by themselves after 15 January 2027. For the next season change `LAST_DAY` in `client/src/hooks/useHolidayWish.js` and `client/index.html`, the words in `client/src/components/home/HolidayWish.jsx` and `HolidayBar.jsx`, and give the two saved names (`lh-wish-2026` in `useHolidayWish.js` and `ShopUiContext.jsx`, `lh-bar-2026` in the same files and `client/index.html`) a new year, so people who closed them see the new ones.
+
+### Speed, phones and hydration
+
+- Fonts are self-hosted in `client/public/fonts` (Marcellus and Jost, latin subset) and preloaded in `client/index.html`; the site makes no font requests to other hosts. To change them, replace the woff2 files and edit the `@font-face` lines in `client/src/styles/01-tokens.css`. `client/public/site.webmanifest` and `client/index.html` hold the app name, theme colour and icons.
+- Each route's HTML is prerendered, so the first paint does not wait for JavaScript. `client/src/main.jsx` calls `hydrateRoot` when `#root` already has the prerendered children (and `createRoot` otherwise, for development). The home page is in the main bundle; the story and the five help/policy pages are separate chunks loaded through a small module cache in `client/src/App.jsx`. `preloadRoute` fetches the current route's chunk before hydration, and the rest are warmed on idle (skipped on `navigator.connection.saveData`) or when a link is hovered, focused or touched. Do not wrap these pages in `React.lazy` or `<Suspense>`: a client-rendered snapshot has no Suspense markers, so hydration would replace the page.
+- React-snap captures the plain first render. Effects that would change attributes or classes on load (holiday bar and wish, checkout config, scroll-in classes, scroll spy, solid header) are skipped while `navigator.userAgent === "ReactSnap"` through `client/src/services/prerender.js`. Saved bag and holiday flags are read in layout effects after hydration. `useReveal` marks what is already on screen as visible before adding `lh-anim` to `<html>`, so prerendered copy is visible with JavaScript off and only below-the-fold sections animate in afterwards.
+- Adjacent text in JSX is one text node in prerendered HTML but several on the client, which React reports as a hydration mismatch. Keep mixed text in one expression or template literal: for example a `<span>Tastes of</span>` element followed by one template literal holding the space and the notes, not `text {" "} text`.
+- The phone layer is `client/src/styles/42-v5-mobile.css`, imported last in `client/src/styles/index.css`: 44 px touch targets, safe-area insets for the header, tab bar, drawers and toast, the bottom-sheet quick view, a scroll-locked menu, hidden heavy hero layers on small screens, `100dvh` drawer heights, and the back-to-top button placed above the bottom shop bar. On phones the back-to-top button appears while scrolling up (wider screens always show it after a screen and a half); that rule is in `client/src/hooks/useSiteChrome.js`. Drawers use native `<dialog>.showModal()`, which keeps the page behind them inert; `html:has(dialog[open])` stops background scrolling.
+- Relative to the prerendered pages, the stylesheet has one fixed cascade order. Do not wrap or reorder structural siblings that the selectors depend on (`.bar:not([hidden]) ~ .nav`, `.say2--doors + .cast2`, `.cast2 + .who3`, `.foot__ridge + .foot__land`, `.her3__say + .her3__pic`), and do not add `data-open` to any ancestor of the quick-view triggers other than the quick-view trigger itself.
 
 ### Voice
+
 Quiet, premium, led by where it comes from. Speak through the makers: the women, villagers and farmers who grow and pick it. Short, plain sentences, facts given plainly. No literal "luck" and no pressure to hurry: the small harvest is mentioned once, under the hero on the home page, and nowhere else. No guilt or tired-mother tone, no clichés, no exclamation marks. The seven characters are "Named for you" or "The Seven" in every visible word (never "people", they are characters; never "the cast"; `cast` survives only in class and file names).
 
+## This is v2
+
+A quieter version of `../website`: more space, slower motion, centred openings, pause lines and a ritual section. Its styles sit at the end of `client/src/styles/` (search for `V2`).
+
+## This is v3
+
+Built on v2. Home is ordered for buying: four doors (coffee, tea, gifts, for her), the range with a mood line on each card, a gift finder ("Who is it for?"). On phones a shop bar stays at the bottom of the screen.
+
+- New sections: "For her" (lavender) on the home page and "The women of the hills" on Our story.
+- The two gift boxes are filled by the buyer (`choose: true` in `server/src/catalog.js`). Their bag key and order line carry the choice (`gift-hero:kala`, "Gift set, hero edition, with Kala"). The set's `price` covers the box and the tin; the shop price of what goes inside is added to it.
+- The coffee and tea gift boxes (`set: true` in `server/src/catalog.js`) are sold beside their picture at the top of each shelf. Their price is the sum of what is inside, with the box free (confirmed 2026-12-25). Change it by hand if a coffee or tea price changes.
+- The v3 styles sit in the last block of `client/src/styles/` (search for `V3`). Mood lines live in `server/src/catalog.js`; gift finder lines live in `client/src/components/shop/FinderResult.jsx` (`FOR`).
+- Large photos have a light copy beside them (`name_s.webp`, 1000 px wide, 1500 px for the full-width ones) that phones and small cards load through `srcset`. When you replace a photo, make its light copy again and raise the `?v=` number on both: `ffmpeg -i name.webp -vf scale=1000:-2 -c:v libwebp -quality 80 name_s.webp`. The seven figures in `assets/cast` have the same, 900 px tall; add `format=rgba,lutrgb=a='if(lt(val,8),0,val)'` after the scale, or a faint box shows around them.
+- 4K photo masters are in `../photo-masters-4k`. The site uses smaller copies in `client/public/assets/img`. The newest set, with the site names, is `set-12-real-moments` (its `alt_*` files are spares).
+
 ### Home layout (v3)
+
 The home page runs: hero art, the statement in its lintel frame, the four doors, Named for you (the seven side by side, `#named-for-you`), two shelves (`#coffee`, `#tea`, each with a coloured side that stays while you scroll), what comes with every order, gifts, the makers, a picture strip, where it goes, corporate, and the story teaser with the lintel band under its picture.
 
 ### Photos (v3)
-New 4K photographs are in `../photo-masters-4k` (17 files). The handover mockups are now served at 2560 px from the 4K scenes. The site copies in `assets/img` are smaller WebP versions.
+
+New 4K photographs are in `../photo-masters-4k` (17 files). The handover mockups are now served at 2560 px from the 4K scenes. The site copies in `client/public/assets/img` are smaller WebP versions.
 
 ### Photo set 2
+
 Every photograph was remade with Google Nano Banana 2.1 in Magnific at 4K, in one consistent look. The masters are in `../photo-masters-4k/set-2`. Three wide pictures (`pause_pour`, `pause_joy`, `pause_slow`) were made for the pause lines, with the people at the edges so the text panel does not cover them.

@@ -5,7 +5,7 @@ import { createApp } from "../src/app.js";
 import { loadConfig } from "../src/config/env.js";
 import { memoryOrderStore } from "../src/repositories/orderStore.js";
 import { hmac, esewaMessage } from "../src/services/pricing.js";
-import { PRODUCTS, DELIVERY } from "../../../shared/catalog.js";
+import { PRODUCTS, DELIVERY } from "../src/catalog.js";
 
 const customer = {
   name: "Asha",
@@ -81,10 +81,11 @@ test("eSewa checkout builds a signed UAT form and saves the order before redirec
 test("eSewa return verifies the signature and asks the gateway before confirming", async () => {
   const store = memoryOrderStore();
   const calls = [];
+  let gatewayTotal = 0;
   const fetchImpl = async (url) => {
     calls.push(url);
     return {
-      json: async () => ({ status: "COMPLETE", total_amount: "6,400.0", ref_id: "REF-1" }),
+      json: async () => ({ status: "COMPLETE", total_amount: `${gatewayTotal}.0`, ref_id: "REF-1" }),
     };
   };
   const { config, app } = setup({ store, fetchImpl });
@@ -96,6 +97,7 @@ test("eSewa return verifies the signature and asks the gateway before confirming
     });
     const { fields } = await start.json();
     const order = await store.get(fields.transaction_uuid);
+    gatewayTotal = order.total;
 
     const bad = Buffer.from(JSON.stringify({
       transaction_uuid: order.id,
@@ -136,17 +138,23 @@ test("eSewa return verifies the signature and asks the gateway before confirming
 
 test("Khalti checkout starts a sandbox payment and confirms on lookup", async () => {
   const store = memoryOrderStore();
+  const price = PRODUCTS.find((p) => p.id === "ani").price;
   const fetchImpl = async (url, options) => {
     const body = JSON.parse(options.body);
     if (url.endsWith("initiate/"))
       return { json: async () => ({ pidx: "PIDX-1", payment_url: "https://dev.khalti.com/checkout/PIDX-1" }) };
     if (url.endsWith("lookup/"))
-      return { json: async () => ({ status: "Completed", total_amount: body.pidx ? 1600 : 0, transaction_id: "KH-1" }) };
+      return {
+        json: async () => ({
+          status: "Completed",
+          total_amount: (price + DELIVERY.valley.price) * 100,
+          transaction_id: "KH-1",
+        }),
+      };
     return { json: async () => ({}) };
   };
   const { app } = setup({ store, fetchImpl });
   await withServer(app, async (origin) => {
-    const price = PRODUCTS.find((p) => p.id === "ani").price;
     const res = await req(origin, "/api/checkout", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -166,15 +174,15 @@ test("Khalti checkout starts a sandbox payment and confirms on lookup", async ()
   });
 });
 
-test("legacy .html links redirect to clean URLs keeping query and hash", async () => {
+test("legacy .html links redirect to clean URLs keeping the query (the browser keeps the hash)", async () => {
   const { app } = setup();
   await withServer(app, async (origin) => {
-    const res = await req(origin, "/our-story.html?pay=paid&order=LH-x-123456#s-her");
+    const res = await req(origin, "/our-story.html?pay=paid&order=LH-x-123456");
     assert.equal(res.status, 301);
-    assert.equal(res.headers.get("location"), "/our-story?pay=paid&order=LH-x-123456#s-her");
-    const home = await req(origin, "/index.html#shop");
+    assert.equal(res.headers.get("location"), "/our-story?pay=paid&order=LH-x-123456");
+    const home = await req(origin, "/index.html");
     assert.equal(home.status, 301);
-    assert.equal(home.headers.get("location"), "/#shop");
+    assert.equal(home.headers.get("location"), "/");
   });
 });
 

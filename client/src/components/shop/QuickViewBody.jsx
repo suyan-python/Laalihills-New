@@ -50,7 +50,7 @@ export default function QuickViewBody({ id }) {
         {pack && (
           <div className="quick__views" role="group" aria-label="Pictures">
             <button type="button" aria-pressed={view === "pack"} onClick={() => setView("pack")}>
-              The {packWord(p)}
+              {`The ${packWord(p)}`}
             </button>
             <button type="button" aria-pressed={view !== "pack"} onClick={() => setView("one")}>
               {p.name}
@@ -62,7 +62,7 @@ export default function QuickViewBody({ id }) {
         <p className="label">{fullKind(p)}</p>
         <h2 id="quick-title" className="h1">{p.name}</h2>
         {p.mood && <p className="mood">{p.mood}</p>}
-        {p.notes && <p className="notes"><span>Tastes of</span> {p.notes}</p>}
+        {p.notes && <p className="notes"><span>Tastes of</span>{` ${p.notes}`}</p>}
         <p className="lead">{p.story}</p>
         {p.choose ? (
           <fieldset className="inside">

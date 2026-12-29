@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { FOR_SALE, DELIVERY } from "../../../shared/catalog.js";
+import { FOR_SALE, DELIVERY } from "../catalog.js";
 
 export const hmac = (secret, msg) =>
   crypto.createHmac("sha256", secret).update(msg).digest("base64");

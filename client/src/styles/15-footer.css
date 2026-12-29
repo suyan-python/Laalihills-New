@@ -112,11 +112,11 @@
   width: 100%;
   filter: brightness(0) invert(0.95);
 } /* the whole lockup in paper white: red is too dark to read on ink */
-.js .foot__sign img {
+.js.lh-anim .foot__sign img {
   translate: 0 calc(100% + 72px);
   transition: translate 1.6s var(--ease);
 }
-.js .foot__sign.is-in img {
+.js.lh-anim .foot__sign.is-in img {
   translate: none;
 }
 

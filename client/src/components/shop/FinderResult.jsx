@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { byId, priceOf, facesOf } from "../../services/catalog.js";
 import { useShopUi } from "../../context/ShopUiContext.jsx";
 
@@ -14,12 +13,6 @@ export default function FinderResult() {
   const f = FOR[finder] || FOR.family;
   const p = byId[f.id];
   const faces = facesOf(p);
-
-  useEffect(() => {
-    document.querySelectorAll("#gift-grid .gift").forEach((g) =>
-      g.classList.toggle("is-pick", g.dataset.id === p.id),
-    );
-  }, [p.id]);
 
   return (
     <div className="finder__out" id="finder-out" aria-live="polite">

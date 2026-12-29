@@ -1,0 +1,23 @@
+{
+  "name": "Laali Hills",
+  "short_name": "Laali Hills",
+  "description": "Small lots of coffee and tea from Nepal's higher belts.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F1F0EC",
+  "theme_color": "#F1F0EC",
+  "icons": [
+    {
+      "src": "/assets/logo/favicon_180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/logo/favicon_512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

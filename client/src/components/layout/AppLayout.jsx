@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import IconSprite from "../ui/IconSprite.jsx";
 import Toast from "../ui/Toast.jsx";
@@ -10,36 +10,47 @@ import useReveal from "../../hooks/useReveal.js";
 import usePayResult from "../../hooks/usePayResult.js";
 import { useShopUi } from "../../context/ShopUiContext.jsx";
 
+let previousPathname = null;
+
 export default function AppLayout({ home, page, children }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const { openBag, showCast } = useShopUi();
   const location = useLocation();
+  const lastPath = useRef(previousPathname);
 
-  useSiteChrome({ menuOpen, setMenuOpen });
+  useSiteChrome({ menuOpen, setMenuOpen, pathname: location.pathname });
   useReveal([location.pathname]);
   usePayResult();
 
-  useEffect(() => {
+  // Layout effects run before the browser paints the new route, so a new page is
+  // already at its top (or its hash target) on the first frame.
+  useLayoutEffect(() => {
     document.body.id = "top";
     setMenuOpen(false);
-  }, [location.pathname]);
+    if (!location.hash) window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [location.pathname, location.hash, location.key]);
 
   // A link from another page can open the bag (/#bag) or one of the seven (/#who-kala).
-  useEffect(() => {
+  // Landing from another page jumps straight to the section; the same page glides there.
+  useLayoutEffect(() => {
     if (!home || !location.hash) return;
     const target = location.hash.slice(1);
+    const smooth = lastPath.current === location.pathname;
     if (location.hash === "#bag") {
       openBag();
       return;
     }
-    const timer = setTimeout(() => {
-      const el = document.getElementById(target);
-      if (!el) return;
-      if (target.startsWith("who-")) showCast(target.slice(4));
-      el.scrollIntoView();
-    }, 60);
-    return () => clearTimeout(timer);
-  }, [home, location.pathname, location.hash, openBag, showCast]);
+    const el = document.getElementById(target);
+    if (!el) return;
+    if (target.startsWith("who-")) showCast(target.slice(4));
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ behavior: smooth && !reduce ? "smooth" : "instant" });
+  }, [home, location.pathname, location.hash, location.key, openBag, showCast]);
+
+  useEffect(() => {
+    lastPath.current = location.pathname;
+    previousPathname = location.pathname;
+  }, [location.pathname]);
 
   return (
     <>

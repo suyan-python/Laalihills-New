@@ -1,5 +1,21 @@
 /* Laali Hills website. Tokens from 05_colour/LaaliHills_tokens.css (handover Edition 1).
    Brand rules kept: paper ground, ink type, one red; radius 0; no shadows or gradient fills. */
+/* The two typefaces are served from our own domain (latin subset, SIL Open Font License):
+   no third-party request on the way to first paint. Jost is a variable file for 400-500. */
+@font-face {
+  font-family: "Jost";
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url("/fonts/jost-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Marcellus";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/marcellus-latin.woff2") format("woff2");
+}
 :root {
   --lh-laali-red: #a62a34;
   --lh-paper: #f1f0ec; /* the guide's paper is #F3EEE5; cooled to a silver white for the website (asked for on 2026-12-22); the lokta tile is coloured to match */
@@ -28,6 +44,11 @@
 *::after {
   box-sizing: border-box;
 }
+html {
+  scrollbar-gutter: stable;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+} /* keep the page from shifting sideways when a dialog locks the scrollbar; no iOS font inflation in landscape */
 html.is-ready {
   scroll-behavior: smooth;
 } /* set by site.js once the page stands, so a link from another page lands at once instead of sliding down from the top */
@@ -78,7 +99,10 @@ button {
   font: inherit;
   color: inherit;
 }
-section[id] {
+section[id],
+#shop,
+#strip,
+[id^="who-"] {
   scroll-margin-top: var(--nav-h);
 }
 .sr-only {

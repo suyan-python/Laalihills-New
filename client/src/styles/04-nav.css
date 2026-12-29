@@ -14,7 +14,7 @@
   transition: background-color 0.35s, border-color 0.35s;
 }
 .nav.is-solid,
-.nav[data-open="true"] {
+.nav[data-menu="true"] {
   background: var(--lh-paper);
   border-bottom-color: var(--rule);
 }
@@ -60,7 +60,7 @@
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
-.nav[data-open="true"] .nav__links {
+.nav[data-menu="true"] .nav__links {
   display: block;
   position: absolute;
   top: var(--nav-h);
@@ -70,7 +70,7 @@
   background: var(--lh-paper);
   border-bottom: 1px solid var(--lh-ink);
 }
-.nav[data-open="true"] .nav__links a {
+.nav[data-menu="true"] .nav__links a {
   display: flex;
   align-items: center;
   min-height: 48px;

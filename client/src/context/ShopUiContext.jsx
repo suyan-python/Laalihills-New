@@ -1,9 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
-import { readFlag } from "../services/storage.js";
-
-const LAST_DAY = new Date(2027, 0, 15, 23, 59).getTime();
-const BAR_KEY = "lh-bar-2026";
-const WISH_KEY = "lh-wish-2026";
+import { byId } from "../services/catalog.js";
 
 const ShopUiContext = createContext(null);
 
@@ -15,11 +11,14 @@ export function ShopUiProvider({ children }) {
   const [done, setDone] = useState({ title: "Thank you.", text: "", order: "", after: "" });
   const [castId, setCastId] = useState("maruni");
   const [finder, setFinder] = useState("family");
-  const [barHidden, setBarHidden] = useState(() => Date.now() > LAST_DAY || readFlag(BAR_KEY));
+  // Hidden in the prerendered HTML and while hydrating; useHolidayWish reveals it before paint.
+  const [barHidden, setBarHidden] = useState(true);
   const [wishHidden, setWishHidden] = useState(true);
   const [wishGoing, setWishGoing] = useState(false);
 
-  const openQuick = useCallback((id) => setQuickId(id), []);
+  const openQuick = useCallback((id) => {
+    if (typeof id === "string" && Object.hasOwn(byId, id)) setQuickId(id);
+  }, []);
   const closeQuick = useCallback(() => setQuickId(null), []);
   const openBag = useCallback((step = "bag") => {
     setBagStep(step);

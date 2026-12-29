@@ -4,6 +4,7 @@ import { DELIVERY, CONTACT_EMAIL, money } from "../../services/catalog.js";
 import { useBag } from "../../context/BagContext.jsx";
 import { useShopUi } from "../../context/ShopUiContext.jsx";
 import { loadCheckoutConfig, startCheckout, postForm } from "../../services/checkout.js";
+import { PRERENDER } from "../../services/prerender.js";
 
 const METHOD_NAMES = { esewa: "eSewa", khalti: "Khalti" };
 
@@ -20,6 +21,7 @@ export default function CheckoutForm({ onBack }) {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
+    if (PRERENDER) return;
     let live = true;
     loadCheckoutConfig()
       .then((cfg) => {
@@ -75,30 +77,71 @@ export default function CheckoutForm({ onBack }) {
       onSubmit={submit}
     >
       <p className="notice" id="co-off" hidden={config === null || methods.length > 0}>
-        Online payment is not switched on here yet. To order, write to{" "}
-        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+        Online payment is not switched on here yet. To order, write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
       </p>
       <p className="note co-guest">No account needed.</p>
       <p className="label">Delivery</p>
       <label>
         Full name
-        <input name="name" autoComplete="name" required {...field("name")} />
+        <input
+          name="name"
+          autoComplete="name"
+          autoCapitalize="words"
+          autoCorrect="off"
+          enterKeyHint="next"
+          required
+          {...field("name")}
+        />
       </label>
       <label>
         Email
-        <input name="email" type="email" autoComplete="email" required {...field("email")} />
+        <input
+          name="email"
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          enterKeyHint="next"
+          required
+          {...field("email")}
+        />
       </label>
       <label>
         Phone
-        <input name="phone" type="tel" autoComplete="tel" required {...field("phone")} />
+        <input
+          name="phone"
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          autoCorrect="off"
+          enterKeyHint="next"
+          required
+          {...field("phone")}
+        />
       </label>
       <label>
         Address
-        <input name="address" autoComplete="street-address" required {...field("address")} />
+        <input
+          name="address"
+          autoComplete="street-address"
+          autoCapitalize="words"
+          enterKeyHint="next"
+          required
+          {...field("address")}
+        />
       </label>
       <label>
         City or town
-        <input name="city" autoComplete="address-level2" required {...field("city")} />
+        <input
+          name="city"
+          autoComplete="address-level2"
+          autoCapitalize="words"
+          enterKeyHint="done"
+          required
+          {...field("city")}
+        />
       </label>
       <fieldset className="pay" id="areas">
         <legend className="label">Deliver to</legend>
@@ -118,8 +161,7 @@ export default function CheckoutForm({ onBack }) {
         ))}
       </fieldset>
       <p className="note">
-        We deliver in Nepal. For another country,{" "}
-        <a href={`mailto:${CONTACT_EMAIL}`}>write to us</a> first.
+        We deliver in Nepal. For another country, <a href={`mailto:${CONTACT_EMAIL}`}>write to us</a> first.
       </p>
       <label className="check">
         <input type="checkbox" name="isGift" id="is-gift" checked={isGift} onChange={(e) => setIsGift(e.target.checked)} />{" "}
@@ -134,12 +176,13 @@ export default function CheckoutForm({ onBack }) {
             name="message"
             rows="3"
             maxLength="240"
+            autoCapitalize="sentences"
             placeholder="From the hills, to you."
             aria-describedby="msg-count msg-how"
             value={message}
             onChange={(e) => setMessage(e.target.value)}
           />
-          <span className="count" id="msg-count">{message.length} / 240</span>
+          <span className="count" id="msg-count">{`${message.length} / 240`}</span>
         </label>
         <p className="note" id="msg-how">
           Your words go on a card inside the parcel. Sending it straight to them? Put their name, phone and address above.

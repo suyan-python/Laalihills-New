@@ -10,7 +10,7 @@ export default function useShopActions() {
   useEffect(() => {
     const onClick = (e) => {
       const t = e.target.closest(
-        "[data-add],[data-open],[data-cast],[data-card],[data-bag-open]",
+        "[data-add],button[data-open],[data-cast],[data-card],[data-bag-open]",
       );
       if (!t) return;
       const d = t.dataset;

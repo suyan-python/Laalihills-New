@@ -1,0 +1,207 @@
+/* ==========================================================================
+   V5: phones first — touch comfort, safe areas, fewer paints, steadier sheets.
+   Loaded last so these are small, deliberate refinements over the layers above.
+   ========================================================================== */
+
+/* Touch: no 300ms wait on double-tap and no grey flash over taps. */
+a,
+button,
+[role="button"],
+label,
+summary,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* A touch screen has no hover: keep the lift and zoom moves for a pointer, so
+   nothing stays raised, cropped or underlined after a tap. */
+@media (hover: none) {
+  .doorway:hover {
+    translate: none;
+  }
+  .doorway:hover .doorway__pic img,
+  .door:hover .door__img img,
+  .card__stage:hover img,
+  .item:hover .item__stage img,
+  .item:hover .item__stage--photo img,
+  .gift:hover .gift__img img,
+  .who3__row a:hover .who3__pic img,
+  .foot__cast a:hover img {
+    translate: none;
+    scale: 1;
+  }
+  .who__tab:hover img,
+  .spots button:hover img,
+  .foot__up:hover svg {
+    translate: none;
+  }
+  .face:hover {
+    translate: none;
+  }
+}
+
+/* Safe areas: keep controls clear of the notch and the home indicator. */
+.nav {
+  padding-left: max(8px, env(safe-area-inset-left));
+  padding-right: max(8px, env(safe-area-inset-right));
+}
+@media (min-width: 1024px) {
+  .nav {
+    padding-left: max(3.3%, env(safe-area-inset-left));
+    padding-right: max(3.3%, env(safe-area-inset-right));
+  }
+}
+.tabbar {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+@media (max-width: 767px) {
+  body {
+    padding-bottom: calc(62px + env(safe-area-inset-bottom));
+  }
+  .toast {
+    bottom: calc(78px + env(safe-area-inset-bottom));
+  }
+}
+
+/* The phone menu: page behind stays still while it is open, and the list can
+   scroll on short landscape screens instead of running off the bottom. */
+@media (max-width: 1023px) {
+  html:has(.nav[data-menu="true"]) {
+    overflow: hidden;
+  }
+  .nav[data-menu="true"] .nav__links {
+    max-height: calc(100dvh - var(--nav-h));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Where you are, in the bottom shop bar too: a small stroke on the top edge. */
+.tabbar a {
+  position: relative;
+}
+.tabbar a.is-here::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 26%;
+  right: 26%;
+  height: 2px;
+  background: var(--deep, var(--lh-laali-red));
+}
+
+/* Touch targets on coarse pointers: comfortable 44px minimum on the small controls. */
+@media (pointer: coarse) {
+  .quick__views button {
+    min-height: 44px;
+  }
+  .line-item .qty button {
+    width: 44px;
+    height: 44px;
+  }
+  .who__tab {
+    min-height: 48px;
+  }
+  .foot__links a,
+  .foot__base a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+}
+
+/* Sheets on phones: the bag drawer clears the home indicator and keeps its own
+   scroll; quick view comes up as a full-width sheet from the bottom. */
+.drawer {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.drawer__step {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.quick {
+  overscroll-behavior: contain;
+}
+@media (max-width: 600px) {
+  .quick {
+    width: 100%;
+    max-width: none;
+    max-height: calc(100dvh - 12px - env(safe-area-inset-top));
+    margin: auto 0 0;
+  }
+  .quick__stage {
+    aspect-ratio: 1 / 1;
+    padding: 36px 24px 0;
+  }
+  .quick__info {
+    gap: 14px;
+    padding: 22px 18px calc(24px + env(safe-area-inset-bottom));
+  }
+  .quick .x {
+    top: 4px;
+    right: 4px;
+  }
+  .quick[open] {
+    animation: lh-sheet 0.36s var(--ease);
+  }
+}
+@keyframes lh-sheet {
+  from {
+    opacity: 0;
+    translate: 0 28px;
+  }
+  to {
+    opacity: 1;
+    translate: none;
+  }
+}
+
+/* Full-height panels use the visible viewport, so the phone's address bar does
+   not hide the foot of the panel. */
+@media (min-width: 900px) {
+  .her__img {
+    height: 100dvh;
+  }
+  .shelf__stick {
+    min-height: 100dvh;
+  }
+  .way .shelf__stick {
+    min-height: 100dvh;
+  }
+  .descent__photo {
+    max-height: calc(100dvh - var(--nav-h) - 96px);
+  }
+}
+@media (min-width: 1024px) {
+  .shelf__stick {
+    height: 100dvh;
+  }
+  .descent__photo {
+    max-height: calc(100dvh - var(--nav-h) - 260px);
+  }
+}
+
+/* Phones: the smallest, faintest clouds and the far flock cost a compositing
+   layer each and barely read at this size. Keep the sky calm and the scroll fluid. */
+@media (max-width: 600px) {
+  .cloud--far,
+  .hero__birds--3 {
+    display: none;
+  }
+}
+
+/* Small phones in landscape: the four doors and shelves can take two columns
+   without squeezing words; keep tap targets and type as they are. */
+@media (max-width: 767px) and (orientation: landscape) and (max-height: 480px) {
+  .tabbar > * {
+    padding-top: 6px;
+    padding-bottom: calc(6px + env(safe-area-inset-bottom));
+  }
+}

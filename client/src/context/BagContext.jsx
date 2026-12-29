@@ -1,6 +1,16 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { FOR_SALE } from "../services/catalog.js";
 import { readJson, writeJson } from "../services/storage.js";
+import { PRERENDER } from "../services/prerender.js";
 
 const BagContext = createContext(null);
 
@@ -14,12 +24,35 @@ const cleanBag = (raw) => {
 };
 
 export function BagProvider({ children }) {
-  const [bag, setBag] = useState(() => cleanBag(readJson("lh-bag", {})));
+  // The prerendered HTML always has an empty bag, so the first render must match it
+  // while hydrating. The saved bag is read in a layout effect, before the first paint.
+  const [bag, setBag] = useState({});
+  const skipWrite = useRef(true);
   const [bump, setBump] = useState(0);
   const [toast, setToast] = useState(null);
   const toastTimer = useRef();
 
-  useEffect(() => writeJson("lh-bag", bag), [bag]);
+  useLayoutEffect(() => {
+    if (PRERENDER) return;
+    setBag(cleanBag(readJson("lh-bag", {})));
+  }, []);
+
+  useEffect(() => {
+    if (skipWrite.current) {
+      skipWrite.current = false;
+      return;
+    }
+    writeJson("lh-bag", bag);
+  }, [bag]);
+
+  // Another tab added or removed something: keep this one in step.
+  useEffect(() => {
+    const onStorage = (e) => {
+      if (e.key === "lh-bag") setBag(cleanBag(readJson("lh-bag", {})));
+    };
+    addEventListener("storage", onStorage);
+    return () => removeEventListener("storage", onStorage);
+  }, []);
 
   const showToast = useCallback((message) => {
     setToast({ id: Date.now(), message });

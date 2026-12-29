@@ -66,11 +66,10 @@ export default function BagDrawer() {
             <strong id="bag-sub">{money(subtotal)}</strong>
           </p>
           <p className="note">
-            We deliver across Nepal.{" "}
-            <span id="bag-delivery">
-              Delivery is {money(DELIVERY.valley.price)} in the Kathmandu Valley and {money(DELIVERY.outside.price)} outside it.
+            We deliver across Nepal. <span id="bag-delivery">
+              {`Delivery is ${money(DELIVERY.valley.price)} in the Kathmandu Valley and ${money(DELIVERY.outside.price)} outside it.`}
             </span>{" "}
-            <Link to="/shipping">Shipping</Link>
+            <Link to="/shipping" onClick={closeBag}>Shipping</Link>
           </p>
           <button
             className="btn btn--block"
@@ -80,8 +79,7 @@ export default function BagDrawer() {
             Checkout
           </button>
           <p className="note">
-            No login needed. Next, tell us where to send it.{" "}
-            <Link to="/help">Questions?</Link>
+            No login needed. Next, tell us where to send it. <Link to="/help" onClick={closeBag}>Questions?</Link>
           </p>
         </div>
       </div>

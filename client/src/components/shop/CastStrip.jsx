@@ -62,7 +62,7 @@ export default function CastStrip() {
                 </p>
                 <h3 className="display">{p.name}</h3>
                 <p className="mood">{p.mood}</p>
-                {p.notes && <p className="notes"><span>Tastes of</span> {p.notes}</p>}
+                {p.notes && <p className="notes"><span>Tastes of</span>{` ${p.notes}`}</p>}
                 <p className="lead">{p.story}</p>
                 <ul className="facts">
                   <li><Icon name="origin" />{p.place}</li>

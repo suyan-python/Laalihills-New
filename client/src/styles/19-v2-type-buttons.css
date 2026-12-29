@@ -68,7 +68,7 @@ body {
   padding: 0 20px;
   font-size: 12px;
 }
-.js .reveal {
+.js.lh-anim .reveal {
   translate: 0 16px;
   transition-duration: 1.5s;
   transition-delay: calc(var(--i, 0) * 140ms);

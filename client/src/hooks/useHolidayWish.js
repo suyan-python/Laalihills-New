@@ -1,5 +1,6 @@
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { readFlag, setFlag } from "../services/storage.js";
+import { PRERENDER } from "../services/prerender.js";
 
 const LAST_DAY = new Date(2027, 0, 15, 23, 59).getTime();
 const BAR_KEY = "lh-bar-2026";
@@ -12,12 +13,14 @@ export default function useHolidayWish({
   setWishGoing,
   dialogOpen,
 }) {
-  useEffect(() => {
+  // Layout effect: decide before the first paint so the bar never jumps in after hydration.
+  useLayoutEffect(() => {
+    if (PRERENDER) return;
     setBarHidden(Date.now() > LAST_DAY || readFlag(BAR_KEY));
   }, [setBarHidden]);
 
   useEffect(() => {
-    if (Date.now() > LAST_DAY || readFlag(WISH_KEY)) return;
+    if (PRERENDER || Date.now() > LAST_DAY || readFlag(WISH_KEY)) return;
     const hero = document.querySelector(".hero");
     if (!hero) return;
     let onHero = false;

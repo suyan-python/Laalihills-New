@@ -1,4 +1,4 @@
-// Copy old orders/*.json into MongoDB. Run: npm run migrate:orders -w server
+// Copy old orders/*.json from server/orders into MongoDB. Run: npm run migrate:orders -w server
 // Requires MONGODB_URI to point at a reachable MongoDB. Old files are left in place.
 import fs from "node:fs";
 import path from "node:path";
@@ -8,14 +8,14 @@ import { connectMongoStore, ORDER_ID } from "../src/repositories/orderStore.js";
 
 loadEnvFile();
 const config = loadConfig();
-const ordersDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../orders");
+const ordersDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../orders");
 const dry = process.argv.includes("--dry-run");
 
 const files = fs.existsSync(ordersDir)
   ? fs.readdirSync(ordersDir).filter((f) => f.endsWith(".json"))
   : [];
 if (!files.length) {
-  console.log("No old orders/*.json files to migrate.");
+  console.log("No old server/orders/*.json files to migrate.");
   process.exit(0);
 }
 

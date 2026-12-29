@@ -1,4 +1,5 @@
 node_modules
 dist
 *.env
-client/public/assets
+.env
+server/orders

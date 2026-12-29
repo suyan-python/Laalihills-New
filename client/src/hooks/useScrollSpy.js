@@ -1,13 +1,16 @@
 import { useEffect } from "react";
+import { PRERENDER } from "../services/prerender.js";
 
 // Nav shows where you are: the section crossing the middle of the screen.
 export default function useScrollSpy() {
   useEffect(() => {
+    if (PRERENDER) return;
     let here = null;
     const markHere = (id) => {
       here = id;
-      document.querySelectorAll(".nav__links a").forEach((a) => {
-        const on = Boolean(id) && a.getAttribute("href") === `#${id}`;
+      document.querySelectorAll(".nav__links a, .tabbar a").forEach((a) => {
+        const href = a.getAttribute("href") || "";
+        const on = Boolean(id) && (href === `#${id}` || href === `/#${id}`);
         a.classList.toggle("is-here", on);
         if (on) a.setAttribute("aria-current", "location");
         else a.removeAttribute("aria-current");

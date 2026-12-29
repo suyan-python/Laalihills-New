@@ -11,6 +11,7 @@ export default function useHeroPan() {
     if (!scene) return;
     const room = () => pan.scrollWidth - pan.clientWidth - 1;
     let dir = 1, glide = null, timer, down = false, drag = null, dragged = 0, seen = true, was = 0;
+    let holdFrame = 0, moveFrame = 0, moveX = 0, moveDown = false;
 
     const settle = () => {
       if (!glide) return;
@@ -35,6 +36,13 @@ export default function useHeroPan() {
     };
     const rest = (ms = 1400) => { clearTimeout(timer); timer = setTimeout(go, ms); };
     const hold = () => { settle(); rest(); };
+    const queueHold = () => {
+      if (holdFrame) return;
+      holdFrame = requestAnimationFrame(() => {
+        holdFrame = 0;
+        if (seen) hold();
+      });
+    };
     const centre = () => { settle(); pan.scrollLeft = was = room() / 2; rest(2500); };
 
     centre();
@@ -57,7 +65,7 @@ export default function useHeroPan() {
     vis.observe(pan);
     pan.addEventListener("pointerdown", hold, { passive: true });
     pan.addEventListener("wheel", hold, { passive: true });
-    const pageScroll = () => { if (seen) hold(); };
+    const pageScroll = () => { if (seen) queueHold(); };
     addEventListener("scroll", pageScroll, { passive: true });
     const touchStart = () => { down = true; settle(); };
     const touchEnd = (e) => { down = e.touches.length > 0; rest(); };
@@ -68,17 +76,31 @@ export default function useHeroPan() {
       if (e.pointerType === "mouse" && room() > 4) drag = { x: e.clientX, left: pan.scrollLeft };
     };
     pan.addEventListener("pointerdown", mouseDown);
-    const drop = () => { if (drag) rest(); drag = null; pan.classList.remove("is-dragging"); };
+    const drop = () => {
+      if (moveFrame) { cancelAnimationFrame(moveFrame); moveFrame = 0; }
+      moveDown = false;
+      if (drag) rest();
+      drag = null;
+      pan.classList.remove("is-dragging");
+    };
     const preventDrag = (e) => e.preventDefault();
     pan.addEventListener("dragstart", preventDrag);
-    const pointerMove = (e) => {
-      if (!drag || !e.buttons) return drop();
-      const dx = e.clientX - drag.x;
+    const applyMove = () => {
+      moveFrame = 0;
+      if (!drag || !moveDown) return drop();
+      const dx = moveX - drag.x;
       if (Math.abs(dx) > 4) { dragged = performance.now(); pan.classList.add("is-dragging"); }
       pan.scrollLeft = drag.left - dx;
       hold();
     };
-    addEventListener("pointermove", pointerMove);
+    const pointerMove = (e) => {
+      if (!drag) return;
+      if (!e.buttons) return drop();
+      moveX = e.clientX;
+      moveDown = true;
+      if (!moveFrame) moveFrame = requestAnimationFrame(applyMove);
+    };
+    addEventListener("pointermove", pointerMove, { passive: true });
     addEventListener("pointerup", drop);
     addEventListener("pointercancel", drop);
     const clickGuard = (e) => {
@@ -88,6 +110,8 @@ export default function useHeroPan() {
 
     return () => {
       clearTimeout(timer);
+      if (holdFrame) cancelAnimationFrame(holdFrame);
+      if (moveFrame) cancelAnimationFrame(moveFrame);
       settle();
       vis.disconnect();
       removeEventListener("load", centre);

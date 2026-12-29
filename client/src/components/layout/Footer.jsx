@@ -183,7 +183,7 @@ export function HomeFooter() {
                 <button
                   className="foot__bag"
                   type="button"
-                  onClick={openBag}
+                  onClick={() => openBag()}
                 >
                   Your bag
                 </button>
