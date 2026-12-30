@@ -38,12 +38,12 @@ export default function PrivacyPage() {
             </ul>
             <h2>What we do not collect</h2>
             <ul>
-              <li>We never see your eSewa or Khalti login, PIN or balance. You pay on their pages. They tell us only that the payment went through, the amount and a reference number.</li>
+              <li>We never see your bank or wallet login, PIN or balance. You scan our payment QR in your own bank or wallet app; we see only that a payment arrived, its amount and any reference you send us.</li>
               <li>This site has no advertising trackers and sets no cookies of its own.</li>
             </ul>
             <h2>What stays on your device</h2>
-            <p>Your bag is kept in your own browser so it is still there when you come back. It is cleared when you pay, and you can clear it yourself by emptying the bag.</p>
-            <p>The typefaces on this site are loaded from Google Fonts, so Google receives your IP address when the page loads, as any website does.</p>
+            <p>Your bag and the delivery details you last used are kept in your own browser so they are there when you come back. The bag is cleared when you order. You can clear both at any time by clearing this site's data in your browser.</p>
+            <p>The typefaces on this site are served from this site itself, so no font requests go to other hosts.</p>
             <h2>What we use it for</h2>
             <ul>
               <li>To pack and deliver your order, and to tell you about it.</li>
@@ -55,7 +55,7 @@ export default function PrivacyPage() {
             <ul>
               <li>The delivery company: your name, phone number and address.</li>
               <li>The service that sends our order emails: your email address and the order.</li>
-              <li>eSewa or Khalti: the order amount and reference, so you can pay. Khalti also gets your name, email and phone number.</li>
+              <li>Your bank or wallet: when you pay online, the payment is handled in your own app under its terms. We receive only the amount and the reference.</li>
               <li>The authorities, where the law requires it.</li>
             </ul>
             <p>We do not sell your details to anyone.</p>
@@ -69,7 +69,7 @@ export default function PrivacyPage() {
             </p>
             <h2>Changes</h2>
             <p>If this policy changes, we update this page and the date below.</p>
-            <p className="note" style={{ marginTop: "56px" }}>Last updated 27 December 2026.</p>
+            <p className="note" style={{ marginTop: "56px" }}>Last updated 30 December 2026.</p>
           </article>
         </div>
       </main>

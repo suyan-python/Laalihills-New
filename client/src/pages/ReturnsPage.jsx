@@ -44,12 +44,12 @@ export default function ReturnsPage() {
             <p>Coffee and tea are food, so we can only take back packs that are unopened and still sealed. Write to us within seven days of delivery and we will tell you where to send them. The cost of sending them back is yours.</p>
             <p>We cannot take back opened packs, or gift sets that have been opened.</p>
             <h2>Refunds</h2>
-            <p>Refunds go back to the eSewa or Khalti account you paid with, usually within seven working days of our agreeing the refund.</p>
+            <p>Refunds for online payments go back to the account you paid from. For cash-on-delivery orders we refund in cash or by bank transfer. In both cases, refunds are usually sent within seven working days of our agreeing the refund.</p>
             <h2>Cancelling an order</h2>
             <p>Write to us as soon as you can. If the order has not left us yet, we cancel it and refund you in full.</p>
             <h2>If the gift was for you</h2>
             <p>If you received a Laali Hills gift and something is wrong with it, write to us too. We will sort it out without troubling the person who sent it.</p>
-            <p className="note" style={{ marginTop: "56px" }}>Last updated 27 November 2026.</p>
+            <p className="note" style={{ marginTop: "56px" }}>Last updated 30 December 2026.</p>
           </article>
         </div>
       </main>

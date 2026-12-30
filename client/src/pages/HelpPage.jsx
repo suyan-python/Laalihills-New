@@ -148,7 +148,7 @@ Orders and delivery
               </details>
               <details>
                 <summary>How do I pay?</summary>
-                <p>With eSewa or Khalti.</p>
+                <p>Scan our payment QR at checkout to pay online, or pay in cash when your order arrives.</p>
               </details>
               <details>
                 <summary>What does delivery cost?</summary>
@@ -157,7 +157,7 @@ Orders and delivery
               <details>
                 <summary>When will it arrive?</summary>
                 <p>
-{"We pack orders within two working days of payment. After that it takes one to three working days in the Kathmandu Valley, and three to seven in the rest of Nepal. "}
+{"We pack orders within two working days once an online payment is confirmed, or once a cash-on-delivery order is placed. After that it takes one to three working days in the Kathmandu Valley, and three to seven in the rest of Nepal. "}
                   <Link to="/shipping">More about shipping</Link>
                 </p>
               </details>

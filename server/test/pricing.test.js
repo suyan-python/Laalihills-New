@@ -69,24 +69,25 @@ test("checkout needs a full delivery address and a real-looking email", () => {
   assert.throws(() => cleanCustomer({ ...ok, email: "nope" }));
 });
 
-test("the shop refuses to start on settings that would take test money or strand payers", () => {
-  const live = { PAYMENTS: "live", PUBLIC_URL: "https://laalihills.com", KHALTI_SECRET_KEY: "k" };
+test("the shop refuses to start on settings that would point return links at localhost", () => {
+  const live = { PAYMENTS: "live", PUBLIC_URL: "https://laalihills.com" };
   assert.equal(configProblem({}), null);
   assert.equal(configProblem({ PAYMENTS: "test" }), null);
   assert.equal(configProblem(live), null);
   assert.match(configProblem({ PAYMENTS: "Live" }), /"test" or "live"/);
   assert.match(configProblem({ ...live, PUBLIC_URL: undefined }), /PUBLIC_URL/);
   assert.match(configProblem({ ...live, PUBLIC_URL: "http://localhost:8787" }), /PUBLIC_URL/);
-  assert.match(configProblem({ ...live, KHALTI_SECRET_KEY: "" }), /eSewa|Khalti/);
 });
 
-test("test config uses the published eSewa UAT endpoint and key", () => {
+test("config offers online QR and cash on delivery, with a safe QR path", () => {
   const c = loadConfig({ PAYMENTS: "test", PUBLIC_URL: "http://localhost:5174" });
-  assert.deepEqual(c.methods, ["esewa"]);
-  assert.equal(c.esewa.code, "EPAYTEST");
-  assert.equal(c.esewa.secret, "8gBm/:&EnhH.1/q");
-  assert.match(c.esewa.form, /rc-epay\.esewa\.com\.np/);
-  assert.equal(c.test, true);
+  assert.deepEqual(c.methods, ["online", "cod"]);
+  assert.equal(c.payQr, "/assets/pay/qr.svg");
+  assert.equal(c.esewa.code, "EPAYTEST"); // kept ready for the future eSewa gateway
+  assert.equal(loadConfig({ PAY_QR_IMAGE: "https://cdn.example/qr.png" }).payQr, "https://cdn.example/qr.png");
+  assert.equal(loadConfig({ PAY_QR_IMAGE: "/assets/pay/qr.png" }).payQr, "/assets/pay/qr.png");
+  for (const bad of ["javascript:alert(1)", "//evil.example/qr.png", ""])
+    assert.equal(loadConfig({ PAY_QR_IMAGE: bad }).payQr, "/assets/pay/qr.svg");
 });
 
 test("open orders are asked about again, for a limited time", () => {
@@ -98,6 +99,8 @@ test("open orders are asked about again, for a limited time", () => {
   assert.equal(dueForRecheck({ status: "checking", method: "khalti", pidx: "p", created: ago(23) }, now), true);
   assert.equal(dueForRecheck({ status: "checking", method: "khalti", pidx: "p", created: ago(25) }, now), false);
   assert.equal(dueForRecheck({ status: "pending", method: "khalti", created: ago(1) }, now), false);
+  assert.equal(dueForRecheck({ status: "pending", method: "online", created: ago(1) }, now), false);
+  assert.equal(dueForRecheck({ status: "cod", method: "cod", created: ago(1) }, now), false);
   for (const status of ["paid", "failed", "cancelled", "toString"])
     assert.equal(dueForRecheck({ status, method: "esewa", created: ago(1) }, now), false);
   assert.equal(dueForRecheck(null, now), false);

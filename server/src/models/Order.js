@@ -32,10 +32,10 @@ export const orderSchema = new mongoose.Schema(
     updated: String,
     status: {
       type: String,
-      enum: ["pending", "checking", "paid", "failed", "cancelled"],
+      enum: ["pending", "checking", "paid", "failed", "cancelled", "cod"],
       required: true,
     },
-    method: { type: String, enum: ["esewa", "khalti"], required: true },
+    method: { type: String, enum: ["online", "cod", "esewa", "khalti"], required: true },
     test: Boolean,
     lines: [lineSchema],
     subtotal: Number,

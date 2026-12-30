@@ -17,9 +17,11 @@
     "react-router-dom": "^7.9.0"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
     "@vitejs/plugin-react": "^6.0.4",
     "concurrently": "^9.1.2",
     "react-snap": "^1.23.0",
+    "tailwindcss": "^4.3.5",
     "vite": "^8.2.0"
   }
 }

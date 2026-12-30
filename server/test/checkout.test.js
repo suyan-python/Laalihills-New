@@ -4,7 +4,6 @@ import http from "node:http";
 import { createApp } from "../src/app.js";
 import { loadConfig } from "../src/config/env.js";
 import { memoryOrderStore } from "../src/repositories/orderStore.js";
-import { hmac, esewaMessage } from "../src/services/pricing.js";
 import { PRODUCTS, DELIVERY } from "../src/catalog.js";
 
 const customer = {
@@ -16,12 +15,12 @@ const customer = {
 };
 
 const quiet = { error() {}, warn() {}, log() {} };
+const price = Object.fromEntries(PRODUCTS.map((p) => [p.id, p.price]));
 
 function setup({ env = {}, store = memoryOrderStore(), fetchImpl = async () => ({ ok: false }) } = {}) {
   const config = loadConfig({
     PAYMENTS: "test",
     PUBLIC_URL: "http://localhost:5174",
-    KHALTI_SECRET_KEY: "test-khalti-key",
     ...env,
   });
   const app = createApp({ config, orderStore: store, fetchImpl, logger: quiet });
@@ -42,135 +41,116 @@ async function withServer(app, fn) {
 const req = (origin, path, options = {}) =>
   fetch(origin + path, { redirect: "manual", ...options });
 
-test("/api/config reports the enabled methods and test mode", async () => {
+const postOrder = (origin, body) =>
+  req(origin, "/api/checkout", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+
+test("/api/config reports pay online (QR) and cash on delivery", async () => {
   const { app } = setup();
   await withServer(app, async (origin) => {
     const res = await req(origin, "/api/config");
     assert.equal(res.status, 200);
-    assert.deepEqual(await res.json(), { methods: ["esewa", "khalti"], test: true });
+    assert.deepEqual(await res.json(), {
+      methods: ["online", "cod"],
+      qr: "/assets/pay/qr.svg",
+    });
   });
 });
 
-test("eSewa checkout builds a signed UAT form and saves the order before redirecting", async () => {
-  const { config, store, app } = setup();
+test("pay online saves a pending order with the reference and returns it to the drawer", async () => {
+  const { store, app } = setup();
   await withServer(app, async (origin) => {
-    const res = await req(origin, "/api/checkout", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ items: { jhakri: 2, ani: 1 }, area: "valley", method: "esewa", customer }),
+    const res = await postOrder(origin, {
+      items: { jhakri: 2, ani: 1 },
+      area: "valley",
+      method: "online",
+      ref: "  TXN  123  ",
+      customer,
     });
     assert.equal(res.status, 200);
     const out = await res.json();
-    assert.equal(out.action, config.esewa.form);
-    const price = Object.fromEntries(PRODUCTS.map((p) => [p.id, p.price]));
     const total = 2 * price.jhakri + price.ani + DELIVERY.valley.price;
-    assert.equal(out.fields.total_amount, String(total));
-    assert.equal(out.fields.signed_field_names, "total_amount,transaction_uuid,product_code");
-    assert.equal(
-      out.fields.signature,
-      hmac(config.esewa.secret, esewaMessage(out.fields, out.fields.signed_field_names)),
-    );
-    assert.equal(out.fields.success_url, "http://localhost:5174/pay/esewa/return");
-    const order = await store.get(out.fields.transaction_uuid);
-    assert.equal(order.status, "pending");
-    assert.equal(order.total, total);
-    assert.equal(order.test, true);
-  });
-});
-
-test("eSewa return verifies the signature and asks the gateway before confirming", async () => {
-  const store = memoryOrderStore();
-  const calls = [];
-  let gatewayTotal = 0;
-  const fetchImpl = async (url) => {
-    calls.push(url);
-    return {
-      json: async () => ({ status: "COMPLETE", total_amount: `${gatewayTotal}.0`, ref_id: "REF-1" }),
-    };
-  };
-  const { config, app } = setup({ store, fetchImpl });
-  await withServer(app, async (origin) => {
-    const start = await req(origin, "/api/checkout", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ items: { jhakri: 2 }, area: "outside", method: "esewa", customer }),
+    assert.deepEqual(out.order, {
+      id: out.order.id,
+      method: "online",
+      status: "pending",
+      total,
     });
-    const { fields } = await start.json();
-    const order = await store.get(fields.transaction_uuid);
-    gatewayTotal = order.total;
-
-    const bad = Buffer.from(JSON.stringify({
-      transaction_uuid: order.id,
-      product_code: config.esewa.code,
-      total_amount: String(order.total),
-      status: "COMPLETE",
-      signed_field_names: "total_amount,transaction_uuid,product_code",
-      signature: "forged",
-    })).toString("base64");
-    const r1 = await req(origin, `/pay/esewa/return?data=${encodeURIComponent(bad)}`);
-    assert.equal(r1.status, 303);
-    assert.equal(r1.headers.get("location"), `/?pay=checking&order=${order.id}`);
-    assert.equal((await store.get(order.id)).status, "pending");
-
-    const good = Buffer.from(JSON.stringify({
-      transaction_uuid: order.id,
-      product_code: config.esewa.code,
-      total_amount: String(order.total),
-      status: "COMPLETE",
-      transaction_code: "ES-1",
-      signed_field_names: "total_amount,transaction_uuid,product_code",
-      signature: hmac(config.esewa.secret, esewaMessage({
-        total_amount: String(order.total),
-        transaction_uuid: order.id,
-        product_code: config.esewa.code,
-      }, "total_amount,transaction_uuid,product_code")),
-    })).toString("base64");
-    const r2 = await req(origin, `/pay/esewa/return?data=${encodeURIComponent(good)}`);
-    assert.equal(r2.status, 303);
-    assert.equal(r2.headers.get("location"), `/?pay=paid&order=${order.id}`);
-    assert.match(calls.at(-1), /rc\.esewa\.com\.np\/api\/epay\/transaction\/status/);
-    const done = await store.get(order.id);
-    assert.equal(done.status, "paid");
-    assert.equal(done.ref, "REF-1");
-    assert.equal(done.esewaCode, "ES-1");
+    const order = await store.get(out.order.id);
+    assert.equal(order.status, "pending");
+    assert.equal(order.method, "online");
+    assert.equal(order.ref, "TXN 123");
+    assert.equal(order.test, false);
+    assert.equal(order.total, total);
+    assert.equal(order.giftMessage, null);
+    assert.equal(order.customer.city, "Pokhara");
   });
 });
 
-test("Khalti checkout starts a sandbox payment and confirms on lookup", async () => {
-  const store = memoryOrderStore();
-  const price = PRODUCTS.find((p) => p.id === "ani").price;
-  const fetchImpl = async (url, options) => {
-    const body = JSON.parse(options.body);
-    if (url.endsWith("initiate/"))
-      return { json: async () => ({ pidx: "PIDX-1", payment_url: "https://dev.khalti.com/checkout/PIDX-1" }) };
-    if (url.endsWith("lookup/"))
-      return {
-        json: async () => ({
-          status: "Completed",
-          total_amount: (price + DELIVERY.valley.price) * 100,
-          transaction_id: "KH-1",
-        }),
-      };
-    return { json: async () => ({}) };
-  };
-  const { app } = setup({ store, fetchImpl });
+test("cash on delivery saves a cod order, priced by the server", async () => {
+  const { store, app } = setup();
   await withServer(app, async (origin) => {
-    const res = await req(origin, "/api/checkout", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ items: { ani: 1 }, area: "valley", method: "khalti", customer }),
+    const res = await postOrder(origin, {
+      items: { kala: 1 },
+      area: "outside",
+      method: "cod",
+      ref: "ignored",
+      gift: true,
+      message: "For you",
+      customer,
     });
     assert.equal(res.status, 200);
     const out = await res.json();
-    assert.equal(out.redirect, "https://dev.khalti.com/checkout/PIDX-1");
-    const order = await store.get((await store.list())[0].id);
-    assert.equal(order.pidx, "PIDX-1");
-    assert.equal(order.total, price + DELIVERY.valley.price);
+    const total = price.kala + DELIVERY.outside.price;
+    assert.equal(out.order.status, "cod");
+    assert.equal(out.order.method, "cod");
+    assert.equal(out.order.total, total);
+    const order = await store.get(out.order.id);
+    assert.equal(order.status, "cod");
+    assert.equal(order.method, "cod");
+    assert.equal(order.ref, undefined);
+    assert.equal(order.giftMessage, "For you");
+    assert.equal(order.test, false);
+    assert.equal(order.total, total);
+  });
+});
 
-    const back = await req(origin, `/pay/khalti/return?pidx=PIDX-1&purchase_order_id=${order.id}`);
-    assert.equal(back.status, 303);
-    assert.equal(back.headers.get("location"), `/?pay=paid&order=${order.id}`);
-    assert.equal((await store.get(order.id)).status, "paid");
+test("gateway methods and unknown methods are refused until switched on", async () => {
+  const { store, app } = setup();
+  await withServer(app, async (origin) => {
+    for (const method of ["esewa", "khalti", "card", ""]) {
+      const res = await postOrder(origin, {
+        items: { ani: 1 },
+        area: "valley",
+        method,
+        customer,
+      });
+      assert.equal(res.status, 400, method);
+      assert.match((await res.json()).error, /how you would like to pay/);
+    }
+    assert.equal((await store.list()).length, 0);
+  });
+});
+
+test("criteria are checked before an order is saved", async () => {
+  const { store, app } = setup();
+  await withServer(app, async (origin) => {
+    const badArea = await postOrder(origin, { items: { ani: 1 }, area: "moon", method: "cod", customer });
+    assert.equal(badArea.status, 400);
+    assert.match((await badArea.json()).error, /where we are delivering/);
+
+    const badCustomer = await postOrder(origin, {
+      items: { ani: 1 },
+      area: "valley",
+      method: "online",
+      customer: { ...customer, email: "nope" },
+    });
+    assert.equal(badCustomer.status, 400);
+    assert.match((await badCustomer.json()).error, /email/);
+    assert.equal((await store.list()).length, 0);
   });
 });
 

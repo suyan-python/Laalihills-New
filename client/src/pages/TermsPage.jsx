@@ -38,11 +38,11 @@ export default function TermsPage() {
 .
             </p>
             <h2>Orders</h2>
-            <p>Your order is placed when your payment is confirmed. If we cannot fill it, for example because a lot has sold out or a price was shown wrongly, we will tell you and refund you in full.</p>
+            <p>Your order is placed when you complete checkout. Online payments are confirmed once we match your payment; cash-on-delivery orders are ready to pack at once. If we cannot fill your order, for example because a lot has sold out or a price was shown wrongly, we will tell you and refund you in full.</p>
             <h2>Prices</h2>
             <p>Prices are in Nepali rupees. The delivery charge is shown at checkout and is part of the total, before you pay.</p>
             <h2>Payment</h2>
-            <p>You pay through eSewa or Khalti. Their own terms apply to the payment itself.</p>
+            <p>You can pay online by scanning our payment QR, or pay in cash on delivery. For online payments, add your order number or transaction reference at checkout so we can match your payment. Your bank or wallet's own terms apply to the payment itself.</p>
             <h2>What we sell</h2>
             <p>Coffee and tea are grown, not manufactured. Each harvest differs a little, and the district, altitude and harvest on the pack tell you what is inside. Colours on a screen may not match the pack exactly.</p>
             <h2>Delivery and returns</h2>
@@ -63,7 +63,7 @@ export default function TermsPage() {
             <p>These terms are governed by the laws of Nepal.</p>
             <h2>Changes</h2>
             <p>If these terms change, we update this page and the date below. The terms on the day you order are the ones that apply to that order.</p>
-            <p className="note" style={{ marginTop: "56px" }}>Last updated 27 November 2026.</p>
+            <p className="note" style={{ marginTop: "56px" }}>Last updated 30 December 2026.</p>
           </article>
         </div>
       </main>

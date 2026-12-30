@@ -3,6 +3,7 @@ import { BrowserRouter } from "react-router-dom";
 import { BagProvider } from "./context/BagContext.jsx";
 import { ShopUiProvider } from "./context/ShopUiContext.jsx";
 import App, { preloadOtherPages, preloadRoute } from "./App.jsx";
+import SkipLink from "./components/ui/SkipLink.jsx";
 import "./styles/index.css";
 
 const root = document.getElementById("root");
@@ -10,6 +11,7 @@ const tree = (
   <BagProvider>
     <ShopUiProvider>
       <BrowserRouter>
+        <SkipLink />
         <App />
       </BrowserRouter>
     </ShopUiProvider>

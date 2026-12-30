@@ -1,4 +1,4 @@
-import { FOR_SALE, money } from "../../services/catalog.js";
+import { FOR_SALE, light, money } from "../../services/catalog.js";
 import { useBag } from "../../context/BagContext.jsx";
 
 export default function BagLines() {
@@ -10,7 +10,15 @@ export default function BagLines() {
         if (!p) return null;
         return (
           <li className="line-item" key={id}>
-            <img src={p.spot || p.photo} alt="" width="72" height="72" className={p.spot ? "is-spot" : undefined} />
+            <img
+              src={p.spot || (p.photo ? light(p.photo) : light(p.img))}
+              alt=""
+              width="72"
+              height="72"
+              loading="lazy"
+              decoding="async"
+              className={p.spot ? "is-spot" : undefined}
+            />
             <div>
               <p className="line-item__name">{p.name}</p>
               <p className="note">{`${p.kind} · ${p.size}`}</p>

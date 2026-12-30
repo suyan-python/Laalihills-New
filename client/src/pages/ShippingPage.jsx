@@ -42,13 +42,15 @@ export default function ShippingPage() {
             </p>
             <h2>When it arrives</h2>
             <ul>
-              <li>We pack orders within two working days of payment.</li>
+              <li>We pack online-paid orders once payment is confirmed, and cash-on-delivery orders within two working days.</li>
               <li>Kathmandu Valley: one to three working days after it leaves us.</li>
               <li>The rest of Nepal: three to seven working days after it leaves us.</li>
             </ul>
             <p>Festivals, strikes and weather on hill roads can add days. If your order is late, write to us with your order number and we will find it.</p>
             <h2>What delivery costs</h2>
             <p>There is one charge for the Kathmandu Valley and one for the rest of Nepal. You see it at checkout, before you pay.</p>
+            <h2>Paying on delivery</h2>
+            <p>Cash on delivery is available across Nepal. Pay our delivery partner when your parcel arrives.</p>
             <h2>How it is packed</h2>
             <p>Orders travel in a mailer closed with printed tape. Gift boxes close with the seal, and you can add a message card at checkout.</p>
             <h2>Gifts sent to someone else</h2>
@@ -61,7 +63,7 @@ export default function ShippingPage() {
               <a href="mailto:hello@laalihills.com">hello@laalihills.com</a>
 .
             </p>
-            <p className="note" style={{ marginTop: "56px" }}>Last updated 27 November 2026.</p>
+            <p className="note" style={{ marginTop: "56px" }}>Last updated 30 December 2026.</p>
           </article>
         </div>
       </main>

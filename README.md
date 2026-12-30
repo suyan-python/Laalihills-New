@@ -5,7 +5,7 @@ A MERN shop for Laali Hills: React + Vite storefront, Express API, and MongoDB (
 ## Run it
 
 ```
-cp server/.env.example server/.env   # then fill in what you have; test payments work without keys
+cp server/.env.example server/.env   # then fill in what you have; QR and COD work without keys
 npm install
 npm run dev               # Express on 8787 + Vite on 5174: open http://localhost:5174
 npm run build             # production files in client/dist (Vite build + react-snap prerender)
@@ -15,46 +15,50 @@ npm test                  # server checks (node --test)
 
 `npm run build` runs Vite and then `client/scripts/prerender.mjs`, which uses react-snap with a local Chrome or Edge to write a real HTML page for each clean route into `client/dist/<route>/index.html`. Express serves that page for the route and falls back to `client/dist/index.html` if prerendering was skipped. The build machine needs Chrome or Edge; set `PUPPETEER_EXECUTABLE_PATH` if it lives somewhere else, or set `SKIP_PRERENDER=1` to build the plain SPA. `npm run build:spa -w client` skips the snap step. The snap script also writes `.br` and `.gz` copies of every text file and adds a `modulepreload` line for the route's own page chunk, so Express can send pre-compressed files with `Content-Encoding` and `Vary: Accept-Encoding` without compression work at request time.
 
-`npm run dev` runs both packages together. In development, `PUBLIC_URL=http://localhost:5174` sends eSewa and Khalti return URLs through Vite's `/pay` proxy to Express, which redirects back to the Vite site. In production, Express serves the built client and the API on the same origin, so set `PUBLIC_URL` to the real https address. For a local production try (`npm run build` then `npm run start`), set `PUBLIC_URL=http://localhost:8787` in `server/.env`; the value in `server/.env.example` is for `npm run dev`.
+`npm run dev` runs both packages together. In production, Express serves the built client and the API on the same origin, so set `PUBLIC_URL` to the real https address. For a local production try (`npm run build` then `npm run start`), set `PUBLIC_URL=http://localhost:8787` in `server/.env`; the value in `server/.env.example` is for `npm run dev`.
 
-Checkout calls `POST /api/checkout` and sends the shopper to the selected gateway. `PAYMENTS=test` uses eSewa UAT and the Khalti sandbox; no real money moves.
+Checkout calls `POST /api/checkout`; the order is saved and shown in the bag drawer.
 
 ## How paying works
 
-1. The bag lives in the shopper's browser (`localStorage`, key `lh-bag`). At checkout the browser sends only item keys, quantities, delivery area, chosen payment method and delivery details. The server prices everything from `server/src/catalog.js` (the same file the storefront renders from), saves the order to MongoDB as `pending`, and hands over to eSewa (a signed form) or Khalti (a payment link).
-2. When the shopper comes back, the server asks eSewa (status check) or Khalti (lookup) directly. Only a confirmed, matching amount marks the order `paid`. Other states: `checking` (the provider has not confirmed yet: check the merchant dashboard before shipping; an eSewa reply that does not verify also shows this and leaves the order open), `cancelled`, `failed`.
-3. Some people pay and close the tab before they come back. Every 5 minutes the server asks the provider again about open orders (`pending` for 2 hours after checkout, `checking` for 24 hours) and marks the ones that were paid. This only runs while the server is running: after a long stop, check the merchant dashboard against the `orders` collection.
-4. When an order is marked `paid`, the server emails the buyer a confirmation and the shop the packing details. If the email service is down it tries again every 5 minutes for a day. The order document says `"mailed": true` once both have gone out.
-5. Ship only orders whose document says `"status": "paid"` **and** `"test": false`. A test payment is also marked `paid`, but no money moved.
+At checkout the shopper chooses **Pay online** or **Cash on delivery (COD)**.
 
-The server refuses to start if `PAYMENTS` is anything other than `test` or `live`, or if it is `live` without an https `PUBLIC_URL` and at least one payment key. If `PAYMENTS` is not set at all it runs test payments and says so when it starts.
+1. The bag lives in the shopper's browser (`localStorage`, key `lh-bag`). Checkout remembers the last delivery details in `lh-checkout` so returning shoppers do not retype them. At checkout the browser sends only item keys, quantities, delivery area, chosen payment method, a payment reference for online payments and delivery details. The server prices everything from `server/src/catalog.js` (the same file the storefront renders from) and saves the order to MongoDB.
+2. **Pay online**: choosing it slides down a payment QR (`PAY_QR_IMAGE`, default `/assets/pay/qr.svg`). The shopper scans it in their bank or wallet app, pays the total shown, may add a transaction reference, and places the order. The order is saved as `status: "pending"`, `method: "online"`, with `ref` when a reference was given. Check your bank or wallet, then set the order's `status` to `"paid"` in the `orders` collection once the money has arrived.
+3. **Cash on delivery**: the order is saved as `status: "cod"`, `method: "cod"`. The shop packs it and collects the total at the door. Update the status by hand if you track orders through dispatch and delivery.
+4. On every new order the server emails the buyer and the shop once `RESEND_API_KEY`, `MAIL_FROM` and `ORDERS_TO` are set. COD mails say what to collect; online mails ask the shop to confirm the payment and include the reference. If an email fails, `mailed` stays unset and the server tries again every 5 minutes.
+5. `GET /api/config` tells the storefront the available methods and the QR path.
+
+eSewa and Khalti are **not switched on**. Their config, provider code (`server/src/services/providerState.js`), return routes (`/pay/esewa/return`, `/pay/khalti/return`), pay-on-return flow (`client/src/hooks/usePayResult.js`) and the payment re-check loop stay in the repo for later. To switch them on, add them to `config.methods` and the checkout UI, and adapt the online/COD handling in `server/src/services/paymentService.js`.
+
+The server refuses to start if `PAYMENTS` is anything other than `test` or `live`, or if it is `live` without an https `PUBLIC_URL`.
 
 ### Orders and MongoDB
 
 Orders live in the `orders` collection, shaped by `server/src/models/Order.js`. `MONGODB_URI` defaults to `mongodb://127.0.0.1:27017/laalihills`.
 
-- In local `PAYMENTS=test`, if MongoDB is not reachable the server logs a loud warning and falls back to an in-memory order store so the shop can still be tried. Those orders last only until the server stops.
+- In local test mode (`PAYMENTS` not `live` and `NODE_ENV` not `production`), if MongoDB is not reachable the server logs a loud warning and falls back to an in-memory order store so the shop can still be tried. Those orders last only until the server stops.
 - `ORDER_STORE=mongo` makes MongoDB mandatory; `ORDER_STORE=memory` forces the temporary store.
-- In `NODE_ENV=production` or `PAYMENTS=live`, MongoDB is always required: the server will not start without it, so paid orders are never lost.
+- In `NODE_ENV=production` or `PAYMENTS=live`, MongoDB is always required: the server will not start without it, so orders are never lost.
 - Old `server/orders/*.json` files can be copied into MongoDB with `npm run migrate:orders -w server` (add `-- --dry-run` to preview). The old files are left in place.
 
-## Test payments (PAYMENTS=test)
+## Payment QR
 
-- eSewa UAT: eSewa ID 9711111111, password Nepal@123, token 123456. The test mode defaults to eSewa's published UAT product code `EPAYTEST` and secret, so eSewa works without keys in `server/.env`.
-- Khalti sandbox: set `KHALTI_SECRET_KEY` from test-admin.khalti.com. Test Khalti IDs 9800000000 to 9800000005, MPIN 1111, OTP 987654.
+The repo ships a placeholder at `client/public/assets/pay/qr.svg`. Replace that file with your own payment QR from your bank or wallet (keep the name), or set `PAY_QR_IMAGE` in `server/.env` to another local path such as `/assets/pay/qr.png` or an `https://` address. Checkout shows it whenever the shopper chooses Pay online, with the order total above it. If the env value is not a local path or an https address, the server falls back to `/assets/pay/qr.svg`.
 
 ## Before going live
 
 - Real prices and pack sizes in `server/src/catalog.js`, and the two delivery prices there (`DELIVERY`: they are placeholders until the shop confirms them). Both the storefront and the server read this file, so they cannot disagree.
+- Replace the placeholder payment QR at `client/public/assets/pay/qr.svg` (or point `PAY_QR_IMAGE` at your own image) and place a real test order to check that it scans and shows in the checkout drawer.
 - MongoDB: point `MONGODB_URI` at your database and make sure it is backed up. It holds customers' names and addresses.
 - Order emails: make a Resend key, verify the shop's domain with Resend, then set `RESEND_API_KEY`, `MAIL_FROM` and `ORDERS_TO`. Place one test order and check that both emails arrive.
-- `PAYMENTS=live`, the eSewa product code and secret, the live Khalti key, and `PUBLIC_URL` set to the real https address.
+- `PAYMENTS=live` and `PUBLIC_URL` set to the real https address.
 - Replace the sample contact `hello@laalihills.com`: it lives in `server/src/catalog.js` (`CONTACT_EMAIL`) and in `client/src/` (search for `hello@`).
 - Search and link previews: `client/index.html` holds the default title, description, canonical, `og:` and Twitter lines, and the Organization/WebSite JSON-LD. `usePageMeta` updates the title, description, canonical, `og:` and Twitter text per route, and react-snap writes those values into each route's HTML. `client/public/robots.txt` and `client/public/sitemap.xml` name `https://laalihills.com`; change all of these if the shop goes live on another address, or previews show no picture and search engines are pointed at the wrong host.
 - At the host: send http to https. `POST /api/checkout` is rate-limited to 60 tries per 15 minutes per address in Express; adjust `server/src/routes/api.js` if needed.
 - Social links: the four footer icons (Instagram, Facebook, TikTok, X) point to each platform's home page. Replace them with the real Laali Hills profile addresses in `client/src/components/layout/Footer.jsx` (search for `foot__social`), or remove the icons, before launch.
 - The four policy pages are drafts. Search them for `CONFIRM` and settle each point (delivery times, return window, refund timing, company details, VAT) before launch.
-- International cards are not connected yet: eSewa and Khalti are Nepal wallets.
+- eSewa and Khalti are not connected yet; their code stays in the repo for later.
 
 ## Structure
 
@@ -82,6 +86,15 @@ Clean URLs: `/`, `/our-story`, `/help`, `/shipping`, `/returns`, `/privacy`, `/t
 - Adjacent text in JSX is one text node in prerendered HTML but several on the client, which React reports as a hydration mismatch. Keep mixed text in one expression or template literal: for example a `<span>Tastes of</span>` element followed by one template literal holding the space and the notes, not `text {" "} text`.
 - The phone layer is `client/src/styles/42-v5-mobile.css`, imported last in `client/src/styles/index.css`: 44 px touch targets, safe-area insets for the header, tab bar, drawers and toast, the bottom-sheet quick view, a scroll-locked menu, hidden heavy hero layers on small screens, `100dvh` drawer heights, and the back-to-top button placed above the bottom shop bar. On phones the back-to-top button appears while scrolling up (wider screens always show it after a screen and a half); that rule is in `client/src/hooks/useSiteChrome.js`. Drawers use native `<dialog>.showModal()`, which keeps the page behind them inert; `html:has(dialog[open])` stops background scrolling.
 - Relative to the prerendered pages, the stylesheet has one fixed cascade order. Do not wrap or reorder structural siblings that the selectors depend on (`.bar:not([hidden]) ~ .nav`, `.say2--doors + .cast2`, `.cast2 + .who3`, `.foot__ridge + .foot__land`, `.her3__say + .her3__pic`), and do not add `data-open` to any ancestor of the quick-view triggers other than the quick-view trigger itself.
+
+### Tailwind CSS
+
+Tailwind CSS v4 is installed for the client and added through `@tailwindcss/vite` in `client/vite.config.js`. Its entry is `client/src/styles/43-tailwind.css`, imported last by `index.css`.
+
+- Preflight is left out: the existing sheets already reset the page, and preflight would change their base sizes. Tailwind's default theme is loaded, with the brand tokens mapped in `@theme` to the `--lh-*` variables: `bg-paper`, `bg-field`, `text-ink`, `text-muted`, `bg-laali-red`, `text-hills-green`, `bg-soil`, `border-rule`, `font-serif` (Marcellus) and `font-sans` (Jost).
+- Utilities are unlayered and come after the numbered sheets, so a Tailwind class overrides an equal-specificity legacy class; a more specific legacy selector still wins. The numbered sheets can stay as they are, and new components can use utilities; `client/src/components/ui/SkipLink.jsx` is the small reference example.
+- Brand rules still apply to Tailwind classes: radius 0 (use `rounded-none`), no shadows or gradient fills, one red on paper. Do not import Tailwind preflight or `@import "tailwindcss"` into this cascade.
+- This is an npm workspace. Install packages once from the repository root (`npm install -D some-package -w client`), which writes to the root `package-lock.json`; do not create a separate `client/package-lock.json`.
 
 ### Voice
 

@@ -15,6 +15,16 @@ export const dueForRecheck = (o, now = Date.now()) =>
   (o.method === "esewa" || !!o.pidx);
 
 export function createOrderService({ config, store, mailer, fetchImpl = globalThis.fetch, logger = console }) {
+  // An order placed directly: pay online by QR (pending until matched) or cash on delivery.
+  function placed(order) {
+    logger.log(
+      `order ${order.id}: placed (${order.method}${order.status === "cod" ? ", collect on delivery" : ", awaiting payment"})${
+        order.test ? " (TEST payment, no real money)" : ""
+      }`,
+    );
+    mailer(order); // not awaited: the shopper should not wait for our post
+  }
+
   async function finish(order, status, extra = {}) {
     if ((await store.get(order.id))?.status === "paid")
       return `/?pay=paid&order=${order.id}`; // a slower or second answer must not undo or rewrite a confirmed payment
@@ -38,7 +48,13 @@ export function createOrderService({ config, store, mailer, fetchImpl = globalTh
   async function recheck(now = Date.now()) {
     const since = now - RECHECK_FOR.checking;
     for (const order of await store.list(since)) {
-      if (order.status === "paid" && !order.mailed) {
+      // Retry any email that did not go out, including online and COD orders that are not paid yet.
+      if (
+        !order.mailed &&
+        (order.status === "paid" ||
+          order.status === "cod" ||
+          (order.status === "pending" && order.method === "online"))
+      ) {
         await mailer(order);
         continue;
       }
@@ -52,5 +68,5 @@ export function createOrderService({ config, store, mailer, fetchImpl = globalTh
     }
   }
 
-  return { finish, recheck };
+  return { placed, finish, recheck };
 }

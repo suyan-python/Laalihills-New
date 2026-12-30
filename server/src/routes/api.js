@@ -13,7 +13,7 @@ export function apiRouter({ config, paymentService }) {
 
   router.get("/config", (req, res) => {
     res.setHeader("Cache-Control", "no-store");
-    res.json({ methods: config.methods, test: config.test });
+    res.json({ methods: config.methods, qr: config.payQr });
   });
 
   router.post(

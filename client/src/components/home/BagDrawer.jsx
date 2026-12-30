@@ -84,7 +84,7 @@ export default function BagDrawer() {
         </div>
       </div>
       <CheckoutForm onBack={() => { setNotice(""); setBagStep("bag"); }} />
-      <div className="drawer__step done" data-step="done" hidden={bagStep !== "done"}>
+      <div className="drawer__step done" data-step="done" hidden={bagStep !== "done"} aria-live="polite">
         <img src="/assets/logo/seal_red.webp" alt="" width="160" height="160" />
         <h3 className="h2" id="done-title">{done.title}</h3>
         <p id="done-text">

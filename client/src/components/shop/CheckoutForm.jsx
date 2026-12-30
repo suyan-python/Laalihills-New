@@ -1,24 +1,37 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icon } from "../ui/Icon.jsx";
 import { DELIVERY, CONTACT_EMAIL, money } from "../../services/catalog.js";
+import { readJson, writeJson } from "../../services/storage.js";
 import { useBag } from "../../context/BagContext.jsx";
 import { useShopUi } from "../../context/ShopUiContext.jsx";
-import { loadCheckoutConfig, startCheckout, postForm } from "../../services/checkout.js";
+import { loadCheckoutConfig, startCheckout } from "../../services/checkout.js";
 import { PRERENDER } from "../../services/prerender.js";
 
-const METHOD_NAMES = { esewa: "eSewa", khalti: "Khalti" };
+const METHOD_NAMES = { online: "Pay online", cod: "Cash on delivery" };
+const METHOD_NOTES = {
+  online: "Scan a QR code and pay from your bank or wallet app",
+  cod: "Pay in cash when your order arrives",
+};
+
+const blankCustomer = { name: "", email: "", phone: "", address: "", city: "" };
+const cleanCustomer = (saved) =>
+  Object.fromEntries(
+    Object.keys(blankCustomer).map((k) => [k, String(saved?.[k] || "").slice(0, 200)]),
+  );
 
 export default function CheckoutForm({ onBack }) {
-  const { bag, subtotal, count } = useBag();
-  const { bagStep } = useShopUi();
-  const [config, setConfig] = useState(null); // null = loading, [] = payment off
+  const { bag, subtotal, count, clear } = useBag();
+  const { bagStep, setBagStep, setDone } = useShopUi();
+  const [config, setConfig] = useState(null); // null = loading
   const [area, setArea] = useState("");
   const [method, setMethod] = useState("");
-  const [customer, setCustomer] = useState({ name: "", email: "", phone: "", address: "", city: "" });
+  const [customer, setCustomer] = useState(blankCustomer);
   const [isGift, setIsGift] = useState(false);
   const [message, setMessage] = useState("");
+  const [ref, setRef] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const qrRef = useRef(null);
 
   useEffect(() => {
     if (PRERENDER) return;
@@ -27,15 +40,30 @@ export default function CheckoutForm({ onBack }) {
       .then((cfg) => {
         if (!live) return;
         setConfig(cfg);
-        setMethod(cfg.methods[0] || "");
       })
       .catch(() => {
-        if (live) setConfig({ methods: [], test: true });
+        if (live) setConfig({ methods: [], qr: "" });
       });
+    // Remember the last delivery details on this device so returning shoppers do not retype them.
+    const saved = readJson("lh-checkout", null);
+    if (saved && typeof saved === "object") setCustomer(cleanCustomer(saved));
     return () => { live = false; };
   }, []);
 
   const methods = config?.methods || [];
+  const qr = config?.qr || "/assets/pay/qr.svg";
+  const online = method === "online";
+  const cod = method === "cod";
+
+  // Bring the sliding QR panel into view on small screens so it is not left below the fold.
+  useEffect(() => {
+    if (!online || !qrRef.current) return;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const frame = requestAnimationFrame(() => {
+      qrRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [online]);
   const delivery = DELIVERY[area]?.price || 0;
   const total = subtotal + delivery;
   const field = (k) => ({
@@ -58,15 +86,40 @@ export default function CheckoutForm({ onBack }) {
         customer,
         gift: isGift,
         message: isGift ? message : null,
+        ref: online ? ref.trim() : undefined,
       });
-      if (result.action && result.fields) postForm(result.action, result.fields);
-      else if (result.redirect) location.assign(result.redirect);
-      else throw new Error("The payment could not start. Please try again.");
+      const order = result.order;
+      if (!order?.id) throw new Error("The order could not be placed. Please try again.");
+      writeJson("lh-checkout", cleanCustomer(customer));
+      clear();
+      setDone({
+        title: "Order placed.",
+        text: "Your order is ",
+        order: order.id,
+        after: online
+          ? ` for ${money(total)}. We are matching your payment by hand and will write to you as soon as it is confirmed, then pack and send it.`
+          : ` for ${money(total)}. Please have the amount ready in cash when it arrives. We will write to you when it leaves us.`,
+      });
+      setBusy(false);
+      setError("");
+      setMethod("");
+      setRef("");
+      setIsGift(false);
+      setMessage("");
+      setBagStep("done");
     } catch (err) {
       setError(err.message);
       setBusy(false);
     }
   };
+
+  const buttonText = busy
+    ? "Placing order"
+    : online
+      ? "I have paid, place order"
+      : cod
+        ? "Place order, pay on delivery"
+        : "Place order";
 
   return (
     <form
@@ -77,10 +130,11 @@ export default function CheckoutForm({ onBack }) {
       onSubmit={submit}
     >
       <p className="notice" id="co-off" hidden={config === null || methods.length > 0}>
-        Online payment is not switched on here yet. To order, write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+        {"Checkout is not available right now. To order, write to "}
+        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
       </p>
-      <p className="note co-guest">No account needed.</p>
-      <p className="label">Delivery</p>
+      <p className="note co-guest">No account needed. We only use these details for this order.</p>
+      <p className="label">Contact</p>
       <label>
         Full name
         <input
@@ -121,6 +175,7 @@ export default function CheckoutForm({ onBack }) {
           {...field("phone")}
         />
       </label>
+      <p className="label">Delivery address</p>
       <label>
         Address
         <input
@@ -161,7 +216,9 @@ export default function CheckoutForm({ onBack }) {
         ))}
       </fieldset>
       <p className="note">
-        We deliver in Nepal. For another country, <a href={`mailto:${CONTACT_EMAIL}`}>write to us</a> first.
+        {"We deliver in Nepal. For another country, "}
+        <a href={`mailto:${CONTACT_EMAIL}`}>write to us</a>
+        {" first."}
       </p>
       <label className="check">
         <input type="checkbox" name="isGift" id="is-gift" checked={isGift} onChange={(e) => setIsGift(e.target.checked)} />{" "}
@@ -198,15 +255,62 @@ export default function CheckoutForm({ onBack }) {
               value={id}
               required
               checked={method === id}
-              onChange={() => setMethod(id)}
+              onChange={() => { setMethod(id); setError(""); }}
             />
-            <span>{METHOD_NAMES[id] || id}</span>
+            <span className="pay__opt-text">
+              <strong>{METHOD_NAMES[id] || id}</strong>
+              <span className="note">{METHOD_NOTES[id] || ""}</span>
+            </span>
           </label>
         ))}
+        <div className="qr-pay" id="pay-qr" ref={qrRef} hidden={!online}>
+          <div className="qr-pay__top">
+            <figure className="qr-pay__code">
+              <img
+                src={qr}
+                alt="Payment QR code. Scan with your bank or wallet app."
+                width="240"
+                height="240"
+                decoding="async"
+              />
+            </figure>
+            <div className="qr-pay__copy">
+              <p className="qr-pay__amount">
+                <span className="label">Amount to pay</span>
+                <strong>{area ? money(total) : "Choose an area"}</strong>
+              </p>
+              <ol className="qr-pay__steps">
+                <li>Open your bank or wallet app and scan the code.</li>
+                <li>Pay the exact amount, including delivery.</li>
+                <li>Enter the transaction ID or last 4 digits below, then place your order.</li>
+              </ol>
+            </div>
+          </div>
+          <label>
+            Payment reference (optional)
+            <input
+              name="paymentRef"
+              autoComplete="off"
+              autoCapitalize="characters"
+              autoCorrect="off"
+              spellCheck={false}
+              maxLength={80}
+              placeholder="Transaction ID or last 4 digits"
+              value={ref}
+              onChange={(e) => setRef(e.target.value)}
+            />
+          </label>
+          <p className="note">
+            We check each online payment by hand before packing. The reference helps us match it faster.
+          </p>
+        </div>
+        <p className="note pay-note" hidden={!cod}>
+          Pay in cash when your order arrives. Our delivery partner collects it at the door.
+        </p>
       </fieldset>
       <div className="drawer__foot">
         <p className="sum sum--part">
-          <span>Your bag</span>
+          <span>{`Your bag (${count})`}</span>
           <span id="co-bag">{money(subtotal)}</span>
         </p>
         <p className="sum sum--part">
@@ -215,19 +319,18 @@ export default function CheckoutForm({ onBack }) {
         </p>
         <p className="sum">
           <span>Total</span>
-          <strong id="co-sub">{money(total)}</strong>
+          <strong id="co-sub">{area ? money(total) : "—"}</strong>
         </p>
-        <p className="note" id="co-how" hidden={methods.length === 0}>
-          You will finish on the payment page, then come back here.
-        </p>
-        <p className="note co-test" id="co-test" hidden={!config?.test || methods.length === 0}>
-          This is a test. No real money moves.
+        <p className="note co-pay-note" hidden={online || cod}>
+          Choose how you would like to pay above.
         </p>
         <p className="co-error" id="co-error" role="alert" hidden={!error}>{error}</p>
         <button className="btn btn--block" type="submit" disabled={busy || methods.length === 0 || count === 0}>
-          {busy ? "Starting payment" : "Pay now"}
+          {buttonText}
         </button>
-        <button className="link" type="button" onClick={onBack}>Back to bag</button>
+        <button className="link" type="button" onClick={onBack}>
+          Back to bag
+        </button>
       </div>
     </form>
   );

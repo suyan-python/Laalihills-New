@@ -1,0 +1,23 @@
+/* Tailwind CSS v4 for new work, beside the numbered hand-written sheets.
+   Two deliberate choices keep the existing cascade intact:
+   1. No preflight: 01-tokens.css and 02-base.css already reset the page, and
+      preflight would change base sizes and spacing under it.
+   2. The utilities are imported without a layer, after the legacy sheets, so a
+      Tailwind class can override an equal-specificity legacy class. A more
+      specific legacy selector still wins, as CSS requires.
+   Brand rules still apply: radius 0, no shadows or gradient fills, one red on paper. */
+@import "tailwindcss/theme.css";
+@import "tailwindcss/utilities.css";
+
+@theme {
+  --font-sans: var(--lh-sans);
+  --font-serif: var(--lh-serif);
+  --color-laali-red: var(--lh-laali-red);
+  --color-paper: var(--lh-paper);
+  --color-ink: var(--lh-ink);
+  --color-hills-green: var(--lh-hills-green);
+  --color-soil: var(--lh-soil);
+  --color-muted: var(--lh-muted);
+  --color-field: var(--lh-field);
+  --color-rule: var(--rule);
+}

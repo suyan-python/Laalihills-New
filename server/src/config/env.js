@@ -10,16 +10,20 @@ export function loadEnvFile() {
   dotenv.config({ path: path.join(SERVER_ROOT, ".env") });
 }
 
-// Why the shop must not start with these settings, or null. A typo like PAYMENTS=Live would otherwise run test payments and still mark orders paid.
+// Why the shop must not start with these settings, or null. A typo like PAYMENTS=Live would otherwise run test gateways and still mark orders paid.
 export function configProblem(e) {
   if (e.PAYMENTS && e.PAYMENTS !== "test" && e.PAYMENTS !== "live")
     return `PAYMENTS must be "test" or "live", not "${e.PAYMENTS}".`;
   if (e.PAYMENTS !== "live") return null;
   if (!/^https:\/\//.test(e.PUBLIC_URL || ""))
-    return "PAYMENTS=live needs PUBLIC_URL set to the real https address of the shop. Without it, people who pay are sent back to localhost.";
-  if (!(e.ESEWA_PRODUCT_CODE && e.ESEWA_SECRET) && !e.KHALTI_SECRET_KEY)
-    return "PAYMENTS=live needs the eSewa product code and secret, or the Khalti key.";
+    return "PAYMENTS=live needs PUBLIC_URL set to the real https address of the shop. Without it, return links point at localhost.";
   return null;
+}
+
+// A local path or an https address; anything else would let a bad env value break the QR panel.
+export function cleanQrImage(value) {
+  const s = String(value || "").trim();
+  return /^(https:\/\/|\/(?!\/))/.test(s) ? s : "/assets/pay/qr.svg";
 }
 
 export function loadConfig(env = process.env) {
@@ -53,10 +57,10 @@ export function loadConfig(env = process.env) {
   };
   mail.on = Boolean(mail.key && mail.from && mail.shop);
 
-  const methods = [
-    esewa.code && esewa.secret && "esewa",
-    khalti.key && "khalti",
-  ].filter(Boolean);
+  // Payment methods the shop offers now: a payment QR the shopper scans, or cash on delivery.
+  // eSewa and Khalti stay configured below for when those gateways are switched on again.
+  const methods = ["online", "cod"];
+  const payQr = cleanQrImage(env.PAY_QR_IMAGE);
 
   return {
     port,
@@ -71,6 +75,7 @@ export function loadConfig(env = process.env) {
     khalti,
     mail,
     methods,
+    payQr,
     distDir: env.DIST_DIR || path.join(REPO_ROOT, "client", "dist"),
   };
 }

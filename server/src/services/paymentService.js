@@ -2,6 +2,8 @@ import { esewaMessage, hmac, priceOrder, cleanCustomer, sameText } from "./prici
 import { khaltiRequest, esewaState, khaltiState } from "./providerState.js";
 import { newId } from "./orderService.js";
 
+const cleanRef = (v) => String(v ?? "").trim().replace(/\s+/g, " ").slice(0, 80);
+
 export function createPaymentService({ config, store, orderService, fetchImpl = globalThis.fetch }) {
   async function checkout(body) {
     if (!config.methods.includes(body.method))
@@ -13,17 +15,37 @@ export function createPaymentService({ config, store, orderService, fetchImpl = 
     } catch (e) {
       return [400, { error: e.message }];
     }
+    const method = body.method;
+    const gateway = method === "esewa" || method === "khalti";
+    const ref = method === "online" ? cleanRef(body.ref) : "";
     const order = await store.save({
       id: newId(),
       created: new Date().toISOString(),
-      status: "pending",
-      method: body.method,
-      test: !config.live,
+      status: method === "cod" ? "cod" : "pending",
+      method,
+      test: gateway ? !config.live : false,
       ...priced,
       customer,
       giftMessage: body.gift ? String(body.message || "").slice(0, 240) : null,
+      ...(ref ? { ref } : {}),
     });
 
+    if (method === "online" || method === "cod") {
+      orderService.placed(order);
+      return [
+        200,
+        {
+          order: {
+            id: order.id,
+            method: order.method,
+            status: order.status,
+            total: order.total,
+          },
+        },
+      ];
+    }
+
+    // eSewa and Khalti: left ready for later; config.methods does not include them yet.
     if (order.method === "esewa") {
       const fields = {
         amount: String(order.subtotal),
