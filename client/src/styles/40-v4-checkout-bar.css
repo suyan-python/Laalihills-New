@@ -33,8 +33,8 @@
   gap: 28px;
   height: 56px;
   color: var(--lh-paper);
-  background: linear-gradient(var(--line), var(--line)) 0 4px / 100% 1px
-      no-repeat,
+  background:
+    linear-gradient(var(--line), var(--line)) 0 4px / 100% 1px no-repeat,
     linear-gradient(var(--line), var(--line)) 0 calc(100% - 4px) / 100% 1px
       no-repeat,
     var(--lh-laali-red);
@@ -162,3 +162,133 @@
   margin-top: 10px;
 }
 
+.pay__opt-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.pay__opt-text strong {
+  font-weight: 600;
+  color: var(--text, #40344d);
+}
+
+.checkout .qr-pay {
+  margin-top: 16px;
+  padding: 16px;
+  border-color: var(--rule);
+  border-radius: 0;
+  background: var(--lh-field);
+}
+
+.checkout .qr-pay__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 180px;
+  align-items: center;
+  gap: 20px;
+}
+
+.qr-pay__details {
+  min-width: 0;
+}
+
+.qr-pay__code {
+  width: 180px;
+  margin: 0;
+  padding: 8px;
+  background: var(--lh-paper);
+  justify-self: end;
+}
+
+.qr-pay__code img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.qr-pay__code figcaption {
+  padding-top: 6px;
+  color: var(--lh-muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+.checkout .qr-pay__amount {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  margin: 0;
+  text-align: left;
+}
+
+.qr-pay__amount strong {
+  font-family: var(--lh-serif);
+  font-size: 1.4rem;
+  color: var(--lh-ink);
+}
+
+.checkout .qr-pay__steps {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 4px 0 0;
+  padding-left: 18px;
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--lh-muted);
+}
+
+.checkout .qr-pay__steps li {
+  padding: 8px 10px 8px 4px;
+  border-top: 1px solid var(--rule);
+}
+
+.checkout .qr-pay__steps li::marker {
+  color: var(--lh-laali-red);
+  font-weight: 600;
+}
+
+.payment-ref {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.payment-ref input {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+}
+
+@media (max-width: 480px) {
+  .checkout .qr-pay__top {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .qr-pay__code {
+    justify-self: center;
+  }
+
+  .checkout .qr-pay__steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
+.dark .checkout .qr-pay {
+  --lh-muted: var(--lh-paper);
+  --rule: rgba(241, 240, 236, 0.3);
+  background: var(--lh-ink);
+  border-color: var(--lh-muted);
+  color: var(--lh-paper);
+}
+
+.dark .checkout .qr-pay__amount strong {
+  color: var(--lh-paper);
+}
+
+.dark .checkout .qr-pay__code figcaption {
+  color: var(--lh-ink);
+}
