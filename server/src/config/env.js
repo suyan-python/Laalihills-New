@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 
 const SERVER_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const REPO_ROOT = path.resolve(SERVER_ROOT, "..");
+export const DEFAULT_MONGODB_URI = "mongodb://127.0.0.1:27017/laalihills";
 
 export function loadEnvFile() {
   dotenv.config({ path: path.join(SERVER_ROOT, ".env") });
@@ -68,7 +69,7 @@ export function loadConfig(env = process.env) {
     test: !live,
     publicUrl,
     clientOrigin: env.CLIENT_ORIGIN || "",
-    mongodbUri: env.MONGODB_URI || "mongodb://127.0.0.1:27017/laalihills",
+    mongodbUri: env.MONGODB_URI || DEFAULT_MONGODB_URI,
     orderStoreMode: (env.ORDER_STORE || "").trim().toLowerCase(),
     isProduction: env.NODE_ENV === "production",
     esewa,

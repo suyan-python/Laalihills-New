@@ -19,6 +19,14 @@ npm test                  # server checks (node --test)
 
 Checkout calls `POST /api/checkout`; the order is saved and shown in the bag drawer.
 
+## How the frontend talks to the backend
+
+The storefront calls the API with relative URLs: `GET /api/config` when checkout opens and `POST /api/checkout` when the shopper places an order.
+
+- **Development (`npm run dev`)**: open `http://localhost:5174`. Vite proxies `/api` and `/pay` to Express on `http://127.0.0.1:8787`, so the browser stays on one origin and there is no CORS setup to do.
+- **Production (`npm run build` then `npm run start`)**: open `http://localhost:8787` (or your real domain). Express serves the built site from `client/dist` and the `/api` routes from the same origin.
+- **Separate hosting**: if the frontend is deployed somewhere else, copy `client/.env.example` to `client/.env`, set `VITE_API_URL=https://your-backend.example` before building, and set `CLIENT_ORIGIN=https://your-frontend.example` in `server/.env` so Express allows that origin. With the default blank `VITE_API_URL`, no extra setting is needed.
+
 ## How paying works
 
 At checkout the shopper chooses **Pay online** or **Cash on delivery (COD)**.
@@ -37,8 +45,10 @@ The server refuses to start if `PAYMENTS` is anything other than `test` or `live
 
 Orders live in the `orders` collection, shaped by `server/src/models/Order.js`. `MONGODB_URI` defaults to `mongodb://127.0.0.1:27017/laalihills`.
 
-- In local test mode (`PAYMENTS` not `live` and `NODE_ENV` not `production`), if MongoDB is not reachable the server logs a loud warning and falls back to an in-memory order store so the shop can still be tried. Those orders last only until the server stops.
-- `ORDER_STORE=mongo` makes MongoDB mandatory; `ORDER_STORE=memory` forces the temporary store.
+- In local test mode (`PAYMENTS` not `live` and `NODE_ENV` not `production`), on the default local address `mongodb://127.0.0.1:27017/laalihills`, if MongoDB is not running and `ORDER_STORE` is blank, the server logs a loud warning and falls back to an in-memory order store so the shop can still be tried. Those orders last only until the server stops and never reach MongoDB.
+- Once `MONGODB_URI` points at any other database (for example MongoDB Atlas), MongoDB is required: the server will not silently fall back to memory, and stops with a clear error if it cannot connect. Every order is saved in the `orders` collection.
+- `ORDER_STORE=mongo` makes MongoDB mandatory even on the default local address; `ORDER_STORE=memory` forces the temporary store (use only for a quick test without a database).
+- If the database name is missing from `MONGODB_URI`, MongoDB may use its default `test` database. Include the name, for example `.../laalihills?retryWrites=true&w=majority`, then look in the `laalihills` database, `orders` collection.
 - In `NODE_ENV=production` or `PAYMENTS=live`, MongoDB is always required: the server will not start without it, so orders are never lost.
 - Old `server/orders/*.json` files can be copied into MongoDB with `npm run migrate:orders -w server` (add `-- --dry-run` to preview). The old files are left in place.
 

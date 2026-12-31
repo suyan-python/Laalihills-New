@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { DEFAULT_MONGODB_URI } from "../config/env.js";
 import { orderSchema, toOrder } from "../models/Order.js";
 
 export const ORDER_ID = /^LH-[a-z0-9]+-[a-f0-9]{6}$/;
@@ -64,8 +65,9 @@ export async function connectMongoStore(uri, logger = console) {
   };
 }
 
-// In local test mode, a missing MongoDB is a warning rather than a crash, so the shop can still be tried.
-// In production or live payments, a missing database is always fatal: paid orders must never be lost.
+// On the default local address, local test mode may fall back to memory so the shop can be tried
+// without MongoDB. Production, live payments, ORDER_STORE=mongo, or a custom database URI always
+// require MongoDB: an order must never silently land in memory once a real database is configured.
 export async function createOrderStore(config, { connect = connectMongoStore, logger = console } = {}) {
   if (config.orderStoreMode === "memory") {
     logger.warn("ORDER_STORE=memory: orders live only in this process and will be lost on restart.");
@@ -76,11 +78,19 @@ export async function createOrderStore(config, { connect = connectMongoStore, lo
     logger.log(`Orders stored in MongoDB (${store.kind}).`);
     return store;
   } catch (err) {
-    if (config.orderStoreMode === "mongo" || config.isProduction || config.live) {
+    const customDatabase = Boolean(
+      config.mongodbUri && config.mongodbUri !== DEFAULT_MONGODB_URI,
+    );
+    if (
+      config.orderStoreMode === "mongo" ||
+      config.isProduction ||
+      config.live ||
+      customDatabase
+    ) {
       throw new Error(`MongoDB is required but not reachable: ${err.message}`);
     }
     logger.warn(
-      `MongoDB not reachable (${err.message}). Falling back to in-memory orders for local test mode; paid orders will be lost on restart.`,
+      `MongoDB not reachable (${err.message}). Falling back to in-memory orders for local test mode; orders will not be in MongoDB. Set MONGODB_URI to use your database.`,
     );
     return memoryOrderStore();
   }
