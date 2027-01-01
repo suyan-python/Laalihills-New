@@ -60,6 +60,26 @@ test("/api/config reports pay online (QR) and cash on delivery", async () => {
   });
 });
 
+test("cross-origin checkout is allowed when CLIENT_ORIGIN is unset, and restricted when set", async () => {
+  const open = setup();
+  await withServer(open.app, async (origin) => {
+    const res = await req(origin, "/api/config", { headers: { Origin: "https://shop.example" } });
+    assert.equal(res.headers.get("access-control-allow-origin"), "https://shop.example");
+  });
+
+  const limited = setup({ env: { CLIENT_ORIGIN: "https://shop.example/" } });
+  await withServer(limited.app, async (origin) => {
+    const allowed = await req(origin, "/api/config", {
+      headers: { Origin: "https://shop.example" },
+    });
+    assert.equal(allowed.headers.get("access-control-allow-origin"), "https://shop.example");
+    const blocked = await req(origin, "/api/config", {
+      headers: { Origin: "https://elsewhere.example" },
+    });
+    assert.equal(blocked.headers.get("access-control-allow-origin"), null);
+  });
+});
+
 test("pay online saves a pending order with the reference and returns it to the drawer", async () => {
   const { store, app } = setup();
   await withServer(app, async (origin) => {

@@ -25,14 +25,14 @@ The storefront calls the API with relative URLs: `GET /api/config` when checkout
 
 - **Development (`npm run dev`)**: open `http://localhost:5174`. Vite proxies `/api` and `/pay` to Express on `http://127.0.0.1:8787`, so the browser stays on one origin and there is no CORS setup to do.
 - **Production (`npm run build` then `npm run start`)**: open `http://localhost:8787` (or your real domain). Express serves the built site from `client/dist` and the `/api` routes from the same origin.
-- **Separate hosting**: production builds read `VITE_API_URL` from `client/.env.production` (currently `https://laalihills-new.onrender.com`); local development still uses the Vite proxy. Set `CLIENT_ORIGIN` on the backend to the frontend's exact origin (no trailing slash; comma-separate multiple origins, for example `https://your-frontend.example,http://localhost:5174`) so the browser's CORS requests are allowed. With the default blank `VITE_API_URL`, no extra setting is needed.
+- **Separate hosting**: production builds use the live backend at `https://laalihills-new.onrender.com` by default, and can override it with `VITE_API_URL` in `client/.env.production` (or the frontend host's environment variables). Local development still uses the Vite proxy. On the backend, `CLIENT_ORIGIN` can list the frontend's exact origin(s), comma-separated with no trailing slash, for example `https://your-frontend.example,http://localhost:5174`; when it is left blank, the API allows any browser origin so separate frontend deployments still work.
 
 ### Backend on Render (separate from the frontend)
 
 Deploy the repository as a **Web Service** with **Root Directory** set to `server`, **Build Command** set to `npm install` (Express needs no build step), and **Start Command** set to `npm start`. Set these environment variables in the Render dashboard (the local `server/.env` is not uploaded):
 
 - `MONGODB_URI` — the full Atlas URI with database name, for example `mongodb+srv://user:pass@cluster0.xxxxx.mongodb.net/laalihills?retryWrites=true&w=majority`
-- `CLIENT_ORIGIN` — your deployed frontend address, for example `https://laalihills.vercel.app` (comma-separate more than one)
+- `CLIENT_ORIGIN` — optional; your deployed frontend address, for example `https://laalihills.vercel.app` (comma-separate more than one). Leave blank to allow any origin.
 - `PUBLIC_URL` — your Render service address, for example `https://laali-hills-api.onrender.com`
 - `PAYMENTS` — `test` for now, or `live` only when `PUBLIC_URL` is the real https address
 - `PAY_QR_IMAGE` — optional; use a full `https://` image address or leave blank for `/assets/pay/esewa.jpg` (the frontend serves its own copy of that asset)

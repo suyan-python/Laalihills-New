@@ -4,16 +4,11 @@ import rateLimit from "express-rate-limit";
 
 export function apiRouter({ config, paymentService }) {
   const router = express.Router();
-  router.use(
-    cors({
-      origin: config.clientOrigin
-        ? config.clientOrigin
-            .split(",")
-            .map((s) => s.trim().replace(/\/$/, ""))
-            .filter(Boolean)
-        : false,
-    }),
-  );
+  const origins = String(config.clientOrigin || "")
+    .split(",")
+    .map((s) => s.trim().replace(/\/$/, ""))
+    .filter(Boolean);
+  router.use(cors({ origin: origins.length ? origins : true }));
   router.use(express.json({ limit: "20kb" }));
 
   router.get("/config", (req, res) => {

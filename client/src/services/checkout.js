@@ -1,7 +1,9 @@
-// Empty by default: the Vite dev proxy forwards /api to Express, and in production
-// Express serves this site and the API on the same origin. Set VITE_API_URL only
-// when the frontend is hosted separately from the backend.
-const API_BASE = String(import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
+// Development uses the Vite proxy. Production calls the live Render backend,
+// and VITE_API_URL can still override it for another deployment.
+const API_BASE = String(
+  import.meta.env.VITE_API_URL ||
+    (import.meta.env.PROD ? "https://laalihills-new.onrender.com" : ""),
+).replace(/\/$/, "");
 const apiUrl = (path) => `${API_BASE}${path}`;
 
 export async function loadCheckoutConfig() {
