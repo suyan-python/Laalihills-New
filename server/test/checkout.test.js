@@ -55,7 +55,7 @@ test("/api/config reports pay online (QR) and cash on delivery", async () => {
     assert.equal(res.status, 200);
     assert.deepEqual(await res.json(), {
       methods: ["online", "cod"],
-      qr: "/assets/pay/qr.svg",
+      qr: "/assets/pay/esewa.jpg",
     });
   });
 });

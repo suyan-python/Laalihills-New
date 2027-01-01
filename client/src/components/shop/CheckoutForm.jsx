@@ -25,7 +25,7 @@ const cleanCustomer = (saved) =>
 export default function CheckoutForm({ onBack }) {
   const { bag, subtotal, count, clear } = useBag();
   const { bagStep, setBagStep, setDone } = useShopUi();
-  const [config, setConfig] = useState(null); // null = loading
+  const [config, setConfig] = useState(null);
   const [area, setArea] = useState("");
   const [method, setMethod] = useState("");
   const [customer, setCustomer] = useState(blankCustomer);
@@ -56,7 +56,7 @@ export default function CheckoutForm({ onBack }) {
   }, []);
 
   const methods = config?.methods || [];
-  const qr = config?.qr || "/assets/pay/qr.svg";
+  const qr = config?.qr || "/assets/pay/esewa.jpg";
   const online = method === "online";
   const cod = method === "cod";
 

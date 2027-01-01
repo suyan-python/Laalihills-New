@@ -24,7 +24,7 @@ export function configProblem(e) {
 // A local path or an https address; anything else would let a bad env value break the QR panel.
 export function cleanQrImage(value) {
   const s = String(value || "").trim();
-  return /^(https:\/\/|\/(?!\/))/.test(s) ? s : "/assets/pay/qr.svg";
+  return /^(https:\/\/|\/(?!\/))/.test(s) ? s : "/assets/pay/esewa.jpg";
 }
 
 export function loadConfig(env = process.env) {

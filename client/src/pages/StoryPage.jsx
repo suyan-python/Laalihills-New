@@ -6,6 +6,17 @@ export default function StoryPage() {
   return (
     <>
       <main id="main" className="page">
+        <header className="wrap page-head">
+          <p className="label reveal">Our story</p>
+          <h1 className="display reveal">Under Development</h1>
+          <p className="lead reveal">
+            This section is currently under development. Please check back soon.
+          </p>
+        </header>
+      </main>
+
+      {/* Existing Story page - uncomment this block to restore the page.
+      <main id="main" className="page">
         <header className="say say--page wrap">
           <p className="label reveal">Our story</p>
           <h1 className="say__line reveal">Nothing lost on the way down.</h1>
@@ -456,6 +467,7 @@ Find a gift
         </section>
       </main>
 
+      */}
     </>
   );
 }

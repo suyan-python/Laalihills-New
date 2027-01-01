@@ -82,12 +82,12 @@ test("the shop refuses to start on settings that would point return links at loc
 test("config offers online QR and cash on delivery, with a safe QR path", () => {
   const c = loadConfig({ PAYMENTS: "test", PUBLIC_URL: "http://localhost:5174" });
   assert.deepEqual(c.methods, ["online", "cod"]);
-  assert.equal(c.payQr, "/assets/pay/qr.svg");
+  assert.equal(c.payQr, "/assets/pay/esewa.jpg");
   assert.equal(c.esewa.code, "EPAYTEST"); // kept ready for the future eSewa gateway
   assert.equal(loadConfig({ PAY_QR_IMAGE: "https://cdn.example/qr.png" }).payQr, "https://cdn.example/qr.png");
   assert.equal(loadConfig({ PAY_QR_IMAGE: "/assets/pay/qr.png" }).payQr, "/assets/pay/qr.png");
   for (const bad of ["javascript:alert(1)", "//evil.example/qr.png", ""])
-    assert.equal(loadConfig({ PAY_QR_IMAGE: bad }).payQr, "/assets/pay/qr.svg");
+    assert.equal(loadConfig({ PAY_QR_IMAGE: bad }).payQr, "/assets/pay/esewa.jpg");
 });
 
 test("open orders are asked about again, for a limited time", () => {

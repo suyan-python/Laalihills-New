@@ -35,7 +35,7 @@ Deploy the repository as a **Web Service** with **Root Directory** set to `serve
 - `CLIENT_ORIGIN` — your deployed frontend address, for example `https://laalihills.vercel.app` (comma-separate more than one)
 - `PUBLIC_URL` — your Render service address, for example `https://laali-hills-api.onrender.com`
 - `PAYMENTS` — `test` for now, or `live` only when `PUBLIC_URL` is the real https address
-- `PAY_QR_IMAGE` — optional; use a full `https://` image address or leave blank for `/assets/pay/qr.svg` (the frontend serves its own copy of that asset)
+- `PAY_QR_IMAGE` — optional; use a full `https://` image address or leave blank for `/assets/pay/esewa.jpg` (the frontend serves its own copy of that asset)
 - `RESEND_API_KEY`, `MAIL_FROM`, `ORDERS_TO` — optional, for order emails
 
 In MongoDB Atlas, allow Render's connections under **Network Access** (for example `0.0.0.0/0` if you cannot add Render's outbound IPs). In the frontend's build settings, set `VITE_API_URL` to the Render service address. `PORT` and `NODE_ENV=production` are set by Render; MongoDB is required in production, so the service will stop with a clear error rather than lose orders if `MONGODB_URI` is missing or blocked.
@@ -45,7 +45,7 @@ In MongoDB Atlas, allow Render's connections under **Network Access** (for examp
 At checkout the shopper chooses **Pay online** or **Cash on delivery (COD)**.
 
 1. The bag lives in the shopper's browser (`localStorage`, key `lh-bag`). Checkout remembers the last delivery details in `lh-checkout` so returning shoppers do not retype them. At checkout the browser sends only item keys, quantities, delivery area, chosen payment method, a payment reference for online payments and delivery details. The server prices everything from `server/src/catalog.js` (the same file the storefront renders from) and saves the order to MongoDB.
-2. **Pay online**: choosing it slides down a payment QR (`PAY_QR_IMAGE`, default `/assets/pay/qr.svg`). The shopper scans it in their bank or wallet app, pays the total shown, may add a transaction reference, and places the order. The order is saved as `status: "pending"`, `method: "online"`, with `ref` when a reference was given. Check your bank or wallet, then set the order's `status` to `"paid"` in the `orders` collection once the money has arrived.
+2. **Pay online**: choosing it slides down a payment QR (`PAY_QR_IMAGE`, default `/assets/pay/esewa.jpg`). The shopper scans it in their bank or wallet app, pays the total shown, may add a transaction reference, and places the order. The order is saved as `status: "pending"`, `method: "online"`, with `ref` when a reference was given. Check your bank or wallet, then set the order's `status` to `"paid"` in the `orders` collection once the money has arrived.
 3. **Cash on delivery**: the order is saved as `status: "cod"`, `method: "cod"`. The shop packs it and collects the total at the door. Update the status by hand if you track orders through dispatch and delivery.
 4. On every new order the server emails the buyer and the shop once `RESEND_API_KEY`, `MAIL_FROM` and `ORDERS_TO` are set. COD mails say what to collect; online mails ask the shop to confirm the payment and include the reference. If an email fails, `mailed` stays unset and the server tries again every 5 minutes.
 5. `GET /api/config` tells the storefront the available methods and the QR path.
@@ -67,12 +67,12 @@ Orders live in the `orders` collection, shaped by `server/src/models/Order.js`. 
 
 ## Payment QR
 
-The repo ships a placeholder at `client/public/assets/pay/qr.svg`. Replace that file with your own payment QR from your bank or wallet (keep the name), or set `PAY_QR_IMAGE` in `server/.env` to another local path such as `/assets/pay/qr.png` or an `https://` address. Checkout shows it whenever the shopper chooses Pay online, with the order total above it. If the env value is not a local path or an https address, the server falls back to `/assets/pay/qr.svg`.
+The repo ships the payment QR at `client/public/assets/pay/esewa.jpg`. Replace that file with your own payment QR from your bank or wallet (keep the name), or set `PAY_QR_IMAGE` in `server/.env` to another local path such as `/assets/pay/qr.png` or an `https://` address. Checkout shows it whenever the shopper chooses Pay online, with the order total above it. If the env value is not a local path or an https address, the server falls back to `/assets/pay/esewa.jpg`.
 
 ## Before going live
 
 - Real prices and pack sizes in `server/src/catalog.js`, and the two delivery prices there (`DELIVERY`: they are placeholders until the shop confirms them). Both the storefront and the server read this file, so they cannot disagree.
-- Replace the placeholder payment QR at `client/public/assets/pay/qr.svg` (or point `PAY_QR_IMAGE` at your own image) and place a real test order to check that it scans and shows in the checkout drawer.
+- Replace the payment QR at `client/public/assets/pay/esewa.jpg` (or point `PAY_QR_IMAGE` at your own image) and place a real test order to check that it scans and shows in the checkout drawer.
 - MongoDB: point `MONGODB_URI` at your database and make sure it is backed up. It holds customers' names and addresses.
 - Order emails: make a Resend key, verify the shop's domain with Resend, then set `RESEND_API_KEY`, `MAIL_FROM` and `ORDERS_TO`. Place one test order and check that both emails arrive.
 - `PAYMENTS=live` and `PUBLIC_URL` set to the real https address.

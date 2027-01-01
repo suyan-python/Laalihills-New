@@ -7,7 +7,7 @@ const apiUrl = (path) => `${API_BASE}${path}`;
 export async function loadCheckoutConfig() {
   const res = await fetch(apiUrl("/api/config"));
   if (!res.ok) throw new Error("Could not reach the shop.");
-  return res.json(); // { methods: ["online", "cod"], qr: "/assets/pay/qr.svg" }
+  return res.json(); // { methods: ["online", "cod"], qr: "/assets/pay/esewa.jpg" }
 }
 
 // Sends only the bag keys, quantities, delivery area, delivery details and the
