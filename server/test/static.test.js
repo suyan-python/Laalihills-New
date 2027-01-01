@@ -65,6 +65,25 @@ test("clean routes serve their prerendered HTML and fall back to the SPA shell",
   });
 });
 
+test("an API-only deploy without a client build answers instead of throwing", async (t) => {
+  const dist = fs.mkdtempSync(path.join(os.tmpdir(), "lh-empty-dist-"));
+  t.after(() => fs.rmSync(dist, { recursive: true, force: true }));
+  const config = loadConfig({ PAYMENTS: "test", ORDER_STORE: "memory", DIST_DIR: dist });
+  const app = createApp({ config, orderStore: memoryOrderStore(), logger: quiet });
+
+  await withServer(app, async (origin) => {
+    const home = await fetch(`${origin}/`);
+    assert.equal(home.status, 200);
+    assert.match(await home.text(), /Laali Hills API/);
+
+    const page = await fetch(`${origin}/our-story`);
+    assert.equal(page.status, 404);
+
+    const configRes = await fetch(`${origin}/api/config`);
+    assert.equal(configRes.status, 200);
+  });
+});
+
 test("pre-compressed text is sent with its encoding, and hashed assets keep a long cache", async (t) => {
   const dist = fs.mkdtempSync(path.join(os.tmpdir(), "lh-dist-"));
   t.after(() => fs.rmSync(dist, { recursive: true, force: true }));

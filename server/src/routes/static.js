@@ -115,6 +115,17 @@ export function staticRouter({ config }) {
     sendPacked(req, res, file, rel);
   });
 
+  // When the client is hosted separately, this process is API-only: do not fail on missing client files.
+  if (!fs.existsSync(shell)) {
+    router.get("/", (req, res) => {
+      res.type("text/plain; charset=utf-8").send("Laali Hills API");
+    });
+    router.use((req, res) => {
+      res.status(404).type("text/plain; charset=utf-8").send("Not found");
+    });
+    return router;
+  }
+
   // Each clean route gets its own prerendered HTML (dist/<route>/index.html) when react-snap
   // has run, so crawlers and the first paint receive real content. Otherwise the SPA shell.
   for (const route of CLEAN_PAGES) {
