@@ -29,7 +29,7 @@ The storefront calls the API with relative URLs: `GET /api/config` when checkout
 
 ### Backend on Render (separate from the frontend)
 
-Deploy the repository as a **Web Service** with **Root Directory** set to `server`. Render runs `npm install` and `npm run build`; the server's `build` script is a no-op because Express needs no compiling, and `npm start` runs `node src/index.js`. Set these environment variables in the Render dashboard (the local `server/.env` is not uploaded):
+Deploy the repository as a **Web Service** with **Root Directory** set to `server`, **Build Command** set to `npm install` (Express needs no build step), and **Start Command** set to `npm start`. Set these environment variables in the Render dashboard (the local `server/.env` is not uploaded):
 
 - `MONGODB_URI` — the full Atlas URI with database name, for example `mongodb+srv://user:pass@cluster0.xxxxx.mongodb.net/laalihills?retryWrites=true&w=majority`
 - `CLIENT_ORIGIN` — your deployed frontend address, for example `https://laalihills.vercel.app` (comma-separate more than one)
