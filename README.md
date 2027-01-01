@@ -27,6 +27,19 @@ The storefront calls the API with relative URLs: `GET /api/config` when checkout
 - **Production (`npm run build` then `npm run start`)**: open `http://localhost:8787` (or your real domain). Express serves the built site from `client/dist` and the `/api` routes from the same origin.
 - **Separate hosting**: if the frontend is deployed somewhere else, copy `client/.env.example` to `client/.env`, set `VITE_API_URL=https://your-backend.example` before building, and set `CLIENT_ORIGIN=https://your-frontend.example` in `server/.env` so Express allows that origin. With the default blank `VITE_API_URL`, no extra setting is needed.
 
+### Backend on Render (separate from the frontend)
+
+Deploy the repository as a **Web Service** with **Root Directory** set to `server`. Render runs `npm install` and `npm run build`; the server's `build` script is a no-op because Express needs no compiling, and `npm start` runs `node src/index.js`. Set these environment variables in the Render dashboard (the local `server/.env` is not uploaded):
+
+- `MONGODB_URI` — the full Atlas URI with database name, for example `mongodb+srv://user:pass@cluster0.xxxxx.mongodb.net/laalihills?retryWrites=true&w=majority`
+- `CLIENT_ORIGIN` — your deployed frontend address, for example `https://laalihills.vercel.app` (comma-separate more than one)
+- `PUBLIC_URL` — your Render service address, for example `https://laali-hills-api.onrender.com`
+- `PAYMENTS` — `test` for now, or `live` only when `PUBLIC_URL` is the real https address
+- `PAY_QR_IMAGE` — optional; use a full `https://` image address or leave blank for `/assets/pay/qr.svg` (the frontend serves its own copy of that asset)
+- `RESEND_API_KEY`, `MAIL_FROM`, `ORDERS_TO` — optional, for order emails
+
+In MongoDB Atlas, allow Render's connections under **Network Access** (for example `0.0.0.0/0` if you cannot add Render's outbound IPs). In the frontend's build settings, set `VITE_API_URL` to the Render service address. `PORT` and `NODE_ENV=production` are set by Render; MongoDB is required in production, so the service will stop with a clear error rather than lose orders if `MONGODB_URI` is missing or blocked.
+
 ## How paying works
 
 At checkout the shopper chooses **Pay online** or **Cash on delivery (COD)**.
