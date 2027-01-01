@@ -25,7 +25,7 @@ The storefront calls the API with relative URLs: `GET /api/config` when checkout
 
 - **Development (`npm run dev`)**: open `http://localhost:5174`. Vite proxies `/api` and `/pay` to Express on `http://127.0.0.1:8787`, so the browser stays on one origin and there is no CORS setup to do.
 - **Production (`npm run build` then `npm run start`)**: open `http://localhost:8787` (or your real domain). Express serves the built site from `client/dist` and the `/api` routes from the same origin.
-- **Separate hosting**: if the frontend is deployed somewhere else, copy `client/.env.example` to `client/.env`, set `VITE_API_URL=https://your-backend.example` before building, and set `CLIENT_ORIGIN=https://your-frontend.example` in `server/.env` so Express allows that origin. With the default blank `VITE_API_URL`, no extra setting is needed.
+- **Separate hosting**: production builds read `VITE_API_URL` from `client/.env.production` (currently `https://laalihills-new.onrender.com`); local development still uses the Vite proxy. Set `CLIENT_ORIGIN` on the backend to the frontend's exact origin (no trailing slash; comma-separate multiple origins, for example `https://your-frontend.example,http://localhost:5174`) so the browser's CORS requests are allowed. With the default blank `VITE_API_URL`, no extra setting is needed.
 
 ### Backend on Render (separate from the frontend)
 

@@ -6,7 +6,12 @@ export function apiRouter({ config, paymentService }) {
   const router = express.Router();
   router.use(
     cors({
-      origin: config.clientOrigin ? config.clientOrigin.split(",").map((s) => s.trim()) : false,
+      origin: config.clientOrigin
+        ? config.clientOrigin
+            .split(",")
+            .map((s) => s.trim().replace(/\/$/, ""))
+            .filter(Boolean)
+        : false,
     }),
   );
   router.use(express.json({ limit: "20kb" }));
